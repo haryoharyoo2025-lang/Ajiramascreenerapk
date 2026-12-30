@@ -93,7 +93,7 @@ async function loadMasterUniverse(){
   $("universeCount").textContent="Universe: "+state.symbols.length+" emiten";
   $("updatedAt").textContent="Cache harga: "+state.cacheUpdated;
   $("sourceStatus").textContent="Master emiten dimuat: "+state.symbols.length+" kode dari CSV · "+Object.keys(state.cachedByTicker).length+" emiten memiliki cache analisis. Harga untuk emiten lain diambil saat detail dibuka; sumber dapat tertunda dan bukan feed resmi real-time.";
-  render();return state.symbols.length;
+  render();scan();return state.symbols.length;
  }catch(e){
   $("sourceStatus").textContent="Gagal memuat master emiten: "+e.message;
   return 0;
