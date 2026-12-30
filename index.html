@@ -38,7 +38,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2 id="listTitle">Hasil Screener</h2><div class="section-note">Daftar emiten sesuai filter aktif</div></div><span class="chip" id="resultBadge">Belum dipindai</span></div><div class="sub" id="listDesc">Belum ada data hasil analisis.</div><div class="rows" id="stockRows"><div class="empty">Impor daftar ticker lalu tekan Analisis daftar.</div></div></div>
 </section>
 <section id="category" class="hidden"><div class="panel"><div class="detail-top"><div><h1 id="categoryTitle">Radar</h1><p id="categoryDesc"></p></div><button id="categoryBack">← Kembali</button></div><div class="status">Daftar di bawah berasal dari hasil analisis yang berhasil dihitung. Tidak ada hasil contoh yang ditambahkan.</div><div class="rows" id="categoryRows"></div></div></section>
-<section id="detail" class="hidden"><div class="detail"><div class="detail-top"><div><div class="sub" id="detailName"></div><h1 id="detailTicker"></h1><div class="price" id="detailPrice">—</div></div><button id="detailBack">← Kembali</button></div><div class="metrics" id="detailMetrics"></div><div class="chart-toolbar"><div class="tabs" id="chartRanges"><button type="button" data-range="30">1B</button><button type="button" data-range="60">2B</button><button type="button" data-range="90">3B</button><button type="button" data-range="180" class="active">6B</button></div><div class="chart-legend"><span><i class="candle-up"></i> Naik</span><span><i class="candle-down"></i> Turun</span><span><i class="ema20"></i> EMA20</span><span><i class="ema50"></i> EMA50</span><span><i class="volume-key"></i> Volume</span></div></div><div class="chart-wrap"><canvas id="priceChart" class="chart" width="1100" height="560" aria-label="Grafik candlestick harga dan volume"></canvas><div id="chartHover" class="chart-hover">Pilih atau arahkan candle untuk melihat OHLCV</div></div><div class="sub">Grafik candlestick harian dari OHLCV yang tersedia. Rentang waktu hanya mengubah jumlah candle yang ditampilkan, bukan sumber datanya.</div><h2>Indikator teknikal</h2><div id="indicatorText" class="rows"></div><div class="status" id="detailSource"></div></div></section>
+<section id="detail" class="hidden"><div class="detail"><div class="detail-top"><div><div class="sub" id="detailName"></div><h1 id="detailTicker"></h1><div class="price" id="detailPrice">—</div></div><button id="detailBack">← Kembali</button></div><div class="metrics" id="detailMetrics"></div><div class="chart-toolbar"><div class="tabs" id="chartRanges"><button type="button" data-range="30">1B</button><button type="button" data-range="60">2B</button><button type="button" data-range="90">3B</button><button type="button" data-range="180" class="active">6B</button></div><div class="chart-legend"><span><i class="candle-up"></i> Naik</span><span><i class="candle-down"></i> Turun</span><span><i class="ema20"></i> EMA20</span><span><i class="ema50"></i> EMA50</span><span><i class="volume-key"></i> Volume</span><span style="color:#39c98a">— Support</span><span style="color:#ffb84d">— Resistance</span><span style="color:#ff526f">- - CL</span><span style="color:#54b7ff">- - TP1</span><span style="color:#b78cff">- - TP2</span></div></div><div class="chart-wrap"><canvas id="priceChart" class="chart" width="1100" height="560" aria-label="Grafik candlestick harga dan volume"></canvas><div id="chartHover" class="chart-hover">Pilih atau arahkan candle untuk melihat OHLCV</div></div><div class="sub">Garis horizontal menunjukkan Support, Resistance, CL (Cut Loss/Stop Loss), TP1, dan TP2 dari hasil analisis emiten. Level yang tidak tersedia tidak digambar. Rentang waktu hanya mengubah jumlah candle, bukan sumber data.</div><h2>Indikator teknikal</h2><div id="indicatorText" class="rows"></div><div class="status" id="detailSource"></div></div></section>
 </main>
 <div class="float" aria-label="Kontrol cepat"><button id="floatRefresh">↻ Perbarui</button><button id="floatBack">↶ Kembali</button><button id="floatSearch">⌕ Cari emiten</button></div>
 <footer>Ajirama Screener · Analisis edukatif, bukan rekomendasi transaksi. Data dapat tertunda dan perlu diverifikasi.</footer>
@@ -244,13 +244,28 @@ function drawChart(b){
  ctx.clearRect(0,0,w,h);ctx.fillStyle="#081a2b";ctx.fillRect(0,0,w,h);
  if(!a.length){$("chartHover").textContent="Tidak ada candle valid.";return;}
  const left=76,right=18,top=24,priceBottom=385,volTop=415,volBottom=510;
- const lo=Math.min(...a.map(x=>x.low)),hi=Math.max(...a.map(x=>x.high));
+ const levels=[
+  {key:"support",label:"SUPPORT",value:Number(state.currentStock?.support),color:"#39c98a"},
+  {key:"resistance",label:"RESISTANCE",value:Number(state.currentStock?.resistance),color:"#ffb84d"},
+  {key:"sl",label:"CL",value:Number(state.currentStock?.sl),color:"#ff526f"},
+  {key:"tp1",label:"TP1",value:Number(state.currentStock?.tp1),color:"#54b7ff"},
+  {key:"tp2",label:"TP2",value:Number(state.currentStock?.tp2),color:"#b78cff"}
+ ].filter(x=>Number.isFinite(x.value)&&x.value>0);
+ const lo=Math.min(...a.map(x=>x.low),...levels.map(x=>x.value)),hi=Math.max(...a.map(x=>x.high),...levels.map(x=>x.value));
  const pad=(hi-lo)*.08||Math.max(1,hi*.01),min=lo-pad,max=hi+pad,span=max-min||1;
  const maxVol=Math.max(...a.map(x=>Number(x.volume)||0),1),step=(w-left-right)/a.length,bw=Math.max(2,Math.min(12,step*.62));
  const y=v=>priceBottom-(v-min)/span*(priceBottom-top);
  ctx.font="17px system-ui";ctx.textAlign="right";ctx.textBaseline="middle";
  for(let k=0;k<=5;k++){const val=max-(max-min)*k/5,yy=y(val);ctx.strokeStyle="#203b53";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillStyle="#91a8bd";ctx.fillText(Math.round(val).toLocaleString("id-ID"),left-10,yy);}
  ctx.strokeStyle="#29465e";ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,volBottom);ctx.lineTo(w-right,volBottom);ctx.stroke();
+ // Actual calculated trading levels; unavailable levels are omitted.
+ levels.forEach(level=>{
+  const yy=y(level.value);ctx.save();ctx.strokeStyle=level.color;ctx.fillStyle=level.color;ctx.lineWidth=2;
+  ctx.setLineDash(level.key==="sl"?[8,5]:level.key==="tp1"||level.key==="tp2"?[4,4]:[]);
+  ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.setLineDash([]);
+  ctx.font="bold 14px system-ui";ctx.textAlign="left";ctx.textBaseline="bottom";
+  ctx.fillText(level.label+" "+Math.round(level.value).toLocaleString("id-ID"),left+6,Math.max(top+13,yy-3));ctx.restore();
+ });
  a.forEach((x,i)=>{const cx=left+(i+.5)*step,up=x.close>=x.open,col=up?"#28c995":"#ff647c";ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,y(x.high));ctx.lineTo(cx,y(x.low));ctx.stroke();const yo=y(Math.max(x.open,x.close)),yc=y(Math.min(x.open,x.close));ctx.fillStyle=col;ctx.fillRect(cx-bw/2,yo,bw,Math.max(2,yc-yo));if(Number.isFinite(x.volume)&&x.volume>0){ctx.fillStyle=up?"#246e62":"#793c50";const vh=x.volume/maxVol*(volBottom-volTop);ctx.fillRect(cx-bw/2,volBottom-vh,bw,vh);}});
  function emaLine(period,color){const closes=b.map(x=>x.close),k=2/(period+1);let value=closes[0];const all=[value];for(let i=1;i<closes.length;i++){value=closes[i]*k+value*(1-k);all.push(value);}const values=all.slice(-a.length);ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();values.forEach((v,i)=>{const px=left+(i+.5)*step,py=y(v);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.stroke();}
  emaLine(20,"#f6c453");emaLine(50,"#5ab7ff");
