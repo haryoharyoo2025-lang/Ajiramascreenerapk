@@ -1,0 +1,11 @@
+{
+  "name": "Ajirama Screener",
+  "short_name": "Ajirama",
+  "description": "Screener saham BEI berbasis data harga dan volume.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071323",
+  "theme_color": "#071629",
+  "orientation": "portrait"
+}
