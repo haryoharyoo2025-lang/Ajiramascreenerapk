@@ -1,0 +1,17 @@
+{
+  "name": "ajirama-screener",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ajirama Screener Saham BEI - Android wrapper",
+  "scripts": {
+    "android:sync": "cap sync android",
+    "android:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
