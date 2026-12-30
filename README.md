@@ -3,20 +3,32 @@
 Aplikasi web screener saham BEI yang responsif untuk Android dan desktop.
 
 ## Menjalankan
-- GitHub Pages: aktifkan Pages dari branch `main`, folder `/root`.
+- GitHub Pages: aktifkan Pages dari branch `main`, folder `/root` atau workflow GitHub Actions yang tersedia.
 - Buka URL Pages dari browser HP.
 - Impor CSV daftar ticker (kolom pertama berisi kode saham; baris header disarankan).
 - Tekan **Analisis daftar**.
 
-## Data dan batasan akurasi
-- OHLCV diambil dari Yahoo Finance Chart endpoint untuk simbol `TICKER.JK`. Ini sumber gratis tidak resmi; ketersediaan, CORS, kelengkapan, penyesuaian aksi korporasi, dan keterlambatan data dapat berubah.
-- Emiten yang gagal diambil atau tidak memiliki minimal 30 candle valid tidak ditampilkan sebagai hasil.
-- Jangan menganggap data sebagai feed resmi BEI real-time.
-- Radar Paus, Big Money, Smart Money, dan Distribusi adalah klasifikasi estimasi dari harga-volume harian. Ini bukan broker summary, identitas bandar, transaksi institusi, atau aliran order.
-- Skor teknikal adalah skor heuristik yang transparan, bukan probabilitas keuntungan dan bukan rekomendasi beli/jual.
-- Daftar seluruh emiten BEI perlu diimpor dari file ticker master yang diperbarui dan diverifikasi. Aplikasi tidak mengarang daftar 700 emiten.
+## Sistem sumber data bertingkat (failover)
+Aplikasi sekarang mencoba sumber berdasarkan ketersediaan kunci API:
+1. **Arthara API (opsional, prioritas)** — harga harian EOD BEI dari endpoint `/v1/prices/daily`. Paket Sandbox menyediakan 100 request gratis tanpa kedaluwarsa menurut dokumentasi penyedia. Kuota terbatas, jadi gunakan untuk uji atau ticker pilihan; bukan untuk memindai ratusan emiten setiap kali.
+2. **DataCedar API (opsional, cadangan)** — memerlukan API key. Paket gratis yang dipublikasikan menyediakan sampai satu tahun data harian dan tujuh hari data menit; batas paket dapat berubah.
+3. **Yahoo Finance Chart (fallback terakhir)** — tanpa API key, tetapi endpoint tidak resmi; dapat berubah, gagal CORS, tertunda, atau tidak lengkap.
 
-## Metode saat ini
+Jika sumber berprioritas gagal atau tidak memberikan setidaknya 30 candle OHLCV valid, aplikasi otomatis mencoba sumber berikutnya. Sumber yang berhasil dicatat pada detail emiten. Kunci API hanya berada di memori sesi browser dan tidak disimpan ke GitHub/local storage. Jangan membagikan kunci API.
+
+**Google Finance:** Google tidak menyediakan API publik resmi yang stabil untuk data saham; karena itu tidak dipasang sebagai provider langsung. Scraping Google Finance tidak layak dijadikan sumber otomatis yang andal.
+
+**BEI resmi:** BEI menyediakan produk data pasar resmi melalui layanan berlisensi. Data real-time, delayed, dan EOD untuk distribusi aplikasi dapat memerlukan lisensi/biaya. Halaman publik dan publikasi BEI dapat dipakai sebagai rujukan verifikasi manual, bukan diasumsikan sebagai API gratis yang stabil.
+
+## Data dan batasan akurasi
+- Aplikasi ini bukan feed real-time resmi BEI.
+- Emiten yang gagal diambil atau tidak memiliki minimal 30 candle valid tidak ditampilkan sebagai hasil.
+- Perbedaan penyesuaian stock split/dividen antarprovider dapat menghasilkan candle/harga historis berbeda. Perbandingan lintas sumber harus dilakukan sebelum dipakai untuk keputusan.
+- Radar Paus, Big Money, Smart Money, dan Distribusi masih klasifikasi estimasi harga-volume. Ini bukan identitas bandar, broker summary, transaksi institusi, atau bukti aliran order.
+- Skor teknikal adalah skor heuristik, bukan probabilitas keuntungan dan bukan rekomendasi beli/jual.
+- Daftar seluruh emiten BEI perlu diimpor dari file ticker master yang diperbarui dan diverifikasi. Daftar contoh bukan seluruh emiten.
+
+## Metode screener
 - High Volume Breakout: volume hari terakhir >= 2x rata-rata 20 hari dan close > EMA20.
 - Rebound Bullish: close > EMA20 > EMA50 dan RSI 14 berada pada 45–70.
 - RSI Oversold: RSI 14 < 30.
@@ -26,8 +38,15 @@ Aplikasi web screener saham BEI yang responsif untuk Android dan desktop.
 - Distribusi estimate: volume >= 1,5x, candle turun, dan perubahan harian negatif.
 - Radar Paus estimate: volume >= 3x dan rasio body/range candle >= 0,45.
 
-## Roadmap sebelum dipakai untuk keputusan investasi
-1. Verifikasi sumber data yang konsisten untuk seluruh emiten BEI dan dokumentasikan timestamp.
-2. Tambahkan pengujian indikator terhadap data historis dan penanganan corporate action.
-3. Integrasikan data fundamental, laporan keuangan, broker summary dan foreign flow hanya dari sumber yang benar-benar menyediakan data tersebut.
-4. Validasi hasil di beberapa hari perdagangan dan bandingkan dengan sumber resmi.
+## Catatan implementasi
+- Semua perhitungan indikator dilakukan di browser berdasarkan candle provider yang terpilih.
+- Kunci API yang dimasukkan pada kolom provider hanya hidup selama tab/sesi browser aktif.
+- Browser harus mengizinkan koneksi lintas situs (CORS) dari provider. Jika provider memblokir CORS, fallback otomatis akan berjalan.
+- Pemindaian massal bisa menghabiskan kuota API; untuk Arthara Sandbox, prioritaskan ticker pilihan dan gunakan Yahoo/DataCedar sebagai sumber cadangan.
+
+## Roadmap validasi
+1. Uji koneksi/CORS dan bentuk response API dari perangkat Android.
+2. Bandingkan OHLCV beberapa ticker dengan data broker/aplikasi resmi pada tanggal yang sama.
+3. Tambahkan cache dan pembatasan request agar kuota tidak cepat habis.
+4. Integrasikan broker summary, foreign flow dan fundamental hanya jika kuota serta lisensi provider mengizinkan.
+5. Uji indikator terhadap data historis dan penanganan corporate action.
