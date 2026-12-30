@@ -140,7 +140,7 @@ function renderUniverse(){
  if(!list.length){el.innerHTML='<div class="empty">Kode emiten tidak ditemukan pada master ticker yang tersedia.</div>';return;}
  list.forEach(t=>{
   const cached=state.cachedByTicker?.[t],d=document.createElement("button");d.className="stock";d.style.textAlign="left";
-  d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';
+  d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>'+flowBadge(cached||{});
   d.querySelector(".ticker").textContent=t;d.querySelector(".stock-name").textContent=state.nameMap[t]||cached?.name||t;
   const meta=d.querySelector(".stock-meta");
   if(cached){
