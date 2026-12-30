@@ -50,7 +50,7 @@ const pct=n=>Number.isFinite(Number(n))?((Number(n)>=0?"+":"")+fmt(Number(n))+"%
 const now=()=>new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Jakarta"})+" WIB";
 const stamp=v=>v?new Date(v).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Jakarta"})+" WIB":"Belum tersedia";
 const deltaClass=n=>!Number.isFinite(Number(n))?"neutral":Number(n)>0?"positive":Number(n)<0?"negative":"neutral";
-const shown=(v,suffix="")=>Number.isFinite(Number(v))?fmt(Number(v))+suffix:"Belum tersedia";
+const shown=(v,suffix="")=>(v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v)))?fmt(Number(v))+suffix:"Belum tersedia";
 function marketDate(bars){const b=bars?.length?bars[bars.length-1]:null;return b?.time?new Date(b.time*1000).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta"}):"Tanggal perdagangan tidak tersedia";}
 function dataStamp(r){const live=state.latestFetchedAtByTicker?.[r.ticker]||r.retrievedAt;return live?"Diambil: "+stamp(live):"Snapshot cache: "+(r.cacheSnapshot||state.cacheUpdated||"waktu tidak tersedia");}
 function setView(v){state.previous=state.view;state.view=v;["home","category","detail"].forEach(x=>$(x).classList.toggle("hidden",x!==v));}
@@ -149,7 +149,7 @@ function renderUniverse(){
    meta.textContent="Buka Rp "+(last?shown(last[0]):"Belum tersedia")+" · Tutup Rp "+(last?shown(last[3]):"Belum tersedia")+"\nHarga terakhir Rp "+shown(cached.price)+" · Perubahan harian ";
    const ch=document.createElement("span");ch.className="stock-change "+deltaClass(cached.change);ch.textContent=pct(cached.change);meta.appendChild(ch);
    meta.appendChild(document.createTextNode("\nPER "+shown(cached.per)+" · PBV "+shown(cached.pbv)+" · ROE "+shown(cached.roe,"%")+" · RSI "+shown(cached.rsi)+" · Nilai wajar Rp "+shown(cached.fairValue)));
-   meta.appendChild(document.createTextNode("\nTanggal perdagangan: "+(last?.[4]||"tidak tersedia")+" · Snapshot cache: "+(cached.asof||state.cacheUpdated||"waktu tidak tersedia")));
+   meta.appendChild(document.createTextNode("\nTanggal perdagangan: "+(last?.[4]||"tidak tersedia")+" · Snapshot cache: "+(state.cacheUpdated||"waktu tidak tersedia")));
   }else meta.textContent="Buka — · Tutup —\nHarga, perubahan, fundamental, dan teknikal belum tersedia dari sumber data.";
   d.querySelector(".score").textContent=cached?"Lihat detail":"Buka emiten";d.onclick=()=>openTicker(t);el.appendChild(d);
  });
