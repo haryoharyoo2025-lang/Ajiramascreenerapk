@@ -143,9 +143,10 @@ function technicalSignals(bars){
  const rsiVals=rsiSeries(c,14),rsiAvg=rsiVals.map((_,i)=>i<22?NaN:avg(rsiVals.slice(i-8,i+1),9));
  const e12=emaSeries(c,12),e26=emaSeries(c,26),macdVals=c.map((_,i)=>e12[i]-e26[i]),sigVals=emaSeries(macdVals,9);
  const n=c.length,prev=n-2,last=n-1,breakoutDate=marketISODate(valid[last].time);
- const today=marketISODate(Date.now()/1000);
+ const latestSessionAgeMs=Date.now()-Date.parse(breakoutDate+"T00:00:00+07:00");
+ const latestSessionAvailable=!!breakoutDate&&latestSessionAgeMs>=0&&latestSessionAgeMs<=7*86400000;
  const crossedUp=Number.isFinite(ma20[prev])&&c[prev]<=ma20[prev]&&c[last]>ma20[last];
- const breakoutToday=breakoutDate===today;
+ const breakoutToday=latestSessionAvailable;
  return {ma20:ma20[last],ma20Breakout:crossedUp&&breakoutToday,ma20BreakoutPrev:c[prev]<=ma20[prev],breakoutDate,breakoutToday,rsi:rsiVals[last],rsiSignal:rsiAvg[last],rsiGoldenCross:breakoutToday&&Number.isFinite(rsiAvg[prev])&&Number.isFinite(rsiAvg[last])&&rsiVals[prev]<=rsiAvg[prev]&&rsiVals[last]>rsiAvg[last],macd:macdVals[last],macdSignal:sigVals[last],macdHist:macdVals[last]-sigVals[last],macdGoldenCross:breakoutToday&&macdVals[prev]<=sigVals[prev]&&macdVals[last]>sigVals[last]};
 }
 function analyze(t,b){
@@ -274,7 +275,7 @@ async function scan(){
  render();updateCategories();
 }
 function updateCategories(){const groups={whale:state.results.filter(x=>x.whale),smart:state.results.filter(x=>x.smart),dist:state.results.filter(x=>x.dist),ma20:state.results.filter(x=>x.ma20Breakout), "rsi-gc":state.results.filter(x=>x.rsiGoldenCross), "macd-gc":state.results.filter(x=>x.macdGoldenCross)};Object.entries(groups).forEach(([k,v])=>{const el=$("count-"+k);if(el)el.textContent=v.length+" emiten lolos";});state.groups=groups;}
-const labels={whale:["🐋 Radar Ikan Paus","Lonjakan volume dan pergerakan harga; proksi OHLCV."],smart:["🧠 Smart Money","Akumulasi: volume, CMF, CLV dan OBV; proksi OHLCV."],dist:["🚨 Distribusi / Potensi Exit","Distribusi: volume, CMF, CLV dan OBV; proksi OHLCV."],ma20:["📈 Breakout MA20 Hari Ini","Hanya emiten yang BARU menembus SMA20 pada candle penutupan hari ini: penutupan sebelumnya ≤ SMA20 sebelumnya dan penutupan terbaru hari ini > SMA20 hari ini. Emiten yang sudah berada di atas MA20 sejak hari sebelumnya tidak ditampilkan."],"rsi-gc":["🟢 Golden Cross RSI","RSI 14 memotong ke atas rata-rata sederhana RSI 9 pada candle terakhir."],"macd-gc":["🟡 Golden Cross MACD","Garis MACD (EMA12−EMA26) memotong ke atas garis signal EMA9 pada candle terakhir."]};
+const labels={whale:["🐋 Radar Ikan Paus","Lonjakan volume dan pergerakan harga; proksi OHLCV."],smart:["🧠 Smart Money","Akumulasi: volume, CMF, CLV dan OBV; proksi OHLCV."],dist:["🚨 Distribusi / Potensi Exit","Distribusi: volume, CMF, CLV dan OBV; proksi OHLCV."],ma20:["📈 Breakout MA20 Sesi Terakhir","Hanya emiten yang BARU menembus SMA20 pada candle penutupan sesi bursa terakhir yang tersedia: penutupan sebelumnya ≤ SMA20 sebelumnya dan penutupan terbaru hari ini > SMA20 hari ini. Emiten yang sudah berada di atas MA20 sejak hari sebelumnya tidak ditampilkan."],"rsi-gc":["🟢 Golden Cross RSI","RSI 14 memotong ke atas rata-rata sederhana RSI 9 pada candle terakhir."],"macd-gc":["🟡 Golden Cross MACD","Garis MACD (EMA12−EMA26) memotong ke atas garis signal EMA9 pada candle terakhir."]};
 function openCategory(k){const [title,desc]=labels[k];$("categoryTitle").textContent=title;$("categoryDesc").textContent=desc;renderRows("categoryRows",state.groups?.[k]||[]);setView("category");}
 function openDetail(r){
  state.currentStock=r; $("detailName").textContent=r.name||r.ticker; $("detailTicker").textContent=r.ticker;
