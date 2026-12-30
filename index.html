@@ -123,11 +123,8 @@ function renderRows(target,rows){
   d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';
   d.querySelector(".ticker").textContent=r.ticker;d.querySelector(".stock-name").textContent=r.name||r.ticker;
   const meta=d.querySelector(".stock-meta");
-  const lines=[
-   "Buka Rp "+shown(r.bars?.[r.bars.length-1]?.open)+" · Tutup Rp "+shown(r.bars?.[r.bars.length-1]?.close),
-   "Terakhir Rp "+shown(r.price)+" · Perubahan harian "
-  ];
-  meta.textContent=lines.join("");
+  meta.textContent="Buka Rp "+shown(r.bars?.[r.bars.length-1]?.open)+" · Tutup Rp "+shown(r.bars?.[r.bars.length-1]?.close)+"\\nTerakhir ";
+  const price=document.createElement("span");price.className="stock-price "+deltaClass(r.change);price.textContent="Rp "+shown(r.price);meta.appendChild(price);meta.appendChild(document.createTextNode(" · Perubahan harian "));
   const change=document.createElement("span");change.className="stock-change "+deltaClass(r.change);change.textContent=pct(r.change);meta.appendChild(change);
   meta.appendChild(document.createTextNode("\nVolume "+shown(r.volRatio,"× rata-rata 20 hari")+" · RSI "+shown(r.rsi)+" · PER "+shown(r.per)+" · PBV "+shown(r.pbv)+" · ROE "+shown(r.roe,"%")));
   meta.appendChild(document.createTextNode("\nTanggal perdagangan: "+marketDate(r.bars)+" · "+dataStamp(r)));
@@ -146,7 +143,8 @@ function renderUniverse(){
   const meta=d.querySelector(".stock-meta");
   if(cached){
    const candles=cached.candles||[],last=candles.length?candles[candles.length-1]:null;
-   meta.textContent="Buka Rp "+(last?shown(last[0]):"Belum tersedia")+" · Tutup Rp "+(last?shown(last[3]):"Belum tersedia")+"\nHarga terakhir Rp "+shown(cached.price)+" · Perubahan harian ";
+   meta.textContent="Buka Rp "+(last?shown(last[0]):"Belum tersedia")+" · Tutup Rp "+(last?shown(last[3]):"Belum tersedia")+"\\nHarga terakhir ";
+   const px=document.createElement("span");px.className="stock-price "+deltaClass(cached.change);px.textContent="Rp "+shown(cached.price);meta.appendChild(px);meta.appendChild(document.createTextNode(" · Perubahan harian "));
    const ch=document.createElement("span");ch.className="stock-change "+deltaClass(cached.change);ch.textContent=pct(cached.change);meta.appendChild(ch);
    meta.appendChild(document.createTextNode("\nPER "+shown(cached.per)+" · PBV "+shown(cached.pbv)+" · ROE "+shown(cached.roe,"%")+" · RSI "+shown(cached.rsi)+" · Nilai wajar Rp "+shown(cached.fairValue)));
    meta.appendChild(document.createTextNode("\nTanggal perdagangan: "+(last?.[4]||"tidak tersedia")+" · Snapshot cache: "+(state.cacheUpdated||"waktu tidak tersedia")));
