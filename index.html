@@ -146,7 +146,7 @@ function technicalSignals(bars){
  const today=marketISODate(Date.now()/1000);
  const crossedUp=Number.isFinite(ma20[prev])&&c[prev]<=ma20[prev]&&c[last]>ma20[last];
  const breakoutToday=breakoutDate===today;
- return {ma20:ma20[last],ma20Breakout:crossedUp&&breakoutToday,ma20BreakoutPrev:c[prev]<=ma20[prev],breakoutDate,breakoutToday,rsi:rsiVals[last],rsiSignal:rsiAvg[last],rsiGoldenCross:Number.isFinite(rsiAvg[prev])&&Number.isFinite(rsiAvg[last])&&rsiVals[prev]<=rsiAvg[prev]&&rsiVals[last]>rsiAvg[last],macd:macdVals[last],macdSignal:sigVals[last],macdHist:macdVals[last]-sigVals[last],macdGoldenCross:macdVals[prev]<=sigVals[prev]&&macdVals[last]>sigVals[last]};
+ return {ma20:ma20[last],ma20Breakout:crossedUp&&breakoutToday,ma20BreakoutPrev:c[prev]<=ma20[prev],breakoutDate,breakoutToday,rsi:rsiVals[last],rsiSignal:rsiAvg[last],rsiGoldenCross:breakoutToday&&Number.isFinite(rsiAvg[prev])&&Number.isFinite(rsiAvg[last])&&rsiVals[prev]<=rsiAvg[prev]&&rsiVals[last]>rsiAvg[last],macd:macdVals[last],macdSignal:sigVals[last],macdHist:macdVals[last]-sigVals[last],macdGoldenCross:breakoutToday&&macdVals[prev]<=sigVals[prev]&&macdVals[last]>sigVals[last]};
 }
 function analyze(t,b){
  const c=b.map(x=>x.close),last=b[b.length-1],prev=b[b.length-2];
