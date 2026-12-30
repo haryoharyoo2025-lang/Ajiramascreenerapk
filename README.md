@@ -2,6 +2,15 @@
 
 Aplikasi web screener saham BEI yang responsif untuk Android dan desktop.
 
+
+## Pembaruan aplikasi: master emiten dan detail chart
+- Master emiten sekarang dibaca dari `data/idx-tickers.csv`, terpisah dari cache harga. Pengguna dapat mencari seluruh kode pada file master dan menelusuri daftar bertahap.
+- Klik emiten akan mencoba mengambil candle terbaru melalui provider yang tersedia. Jika gagal, aplikasi hanya memakai cache historis yang memang ada dan memberi label tanggal/sumber; bila tidak ada cache, harga tidak direkayasa.
+- Cache analisis saat ini hanya mencakup sebagian master ticker. Pada saat perubahan ini dibuat: 951 baris emiten pada CSV (termasuk kode unik yang valid) dan 700 entri cache dari tujuh berkas.
+- Candle cache yang tersimpan saat ini hanya memiliki OHLC dan tanggal, tanpa volume. Karena itu chart tidak lagi menggambar volume palsu bernilai nol; panel volume akan menyatakan tidak tersedia sampai provider OHLCV menyuplai volume.
+- Master CSV adalah snapshot statis, bukan sinkronisasi otomatis dari BEI. File ini tidak boleh dianggap sebagai daftar resmi terkini; perlu pembaruan dan validasi berkala terhadap direktori BEI. Tanggal pencatatan paling akhir yang ditemukan di snapshot: 2025-01-13T00:00:00.
+- Harga cache bertanggal 30 Dec 2026, 20:30 WIB; ini bukan real-time. Untuk akurasi berkelanjutan, gunakan feed berlisensi/terverifikasi dan pastikan izin distribusi data sesuai ketentuan penyedia.
+
 ## Menjalankan
 - GitHub Pages: aktifkan Pages dari branch `main`, folder `/root` atau workflow GitHub Actions yang tersedia.
 - Buka URL Pages dari browser HP.
