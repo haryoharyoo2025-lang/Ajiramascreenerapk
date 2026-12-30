@@ -53,7 +53,43 @@ function showHome(){state.view="home";["home","category","detail"].forEach(x=>$(
 function normalizeTicker(s){return String(s||"").trim().toUpperCase().replace(/\s/g,"").replace(/\.JK$/,"");}
 function addSymbols(arr){const set=new Set(state.symbols);arr.map(normalizeTicker).filter(x=>/^[A-Z0-9]{3,5}$/.test(x)).forEach(x=>set.add(x));state.symbols=[...set];$("universeCount").textContent="Universe: "+state.symbols.length+" ticker";$("sourceStatus").textContent=state.symbols.length+" ticker siap dianalisis. Sumber harga: Yahoo Finance chart endpoint (gratis, tidak resmi; ketersediaan/CORS dapat berubah).";}
 function csvFields(line){const out=[];let v="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(ch===","&&!q){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
-async function loadMasterUniverse(){try{const files=Array.from({length:7},(_,i)=>"./data/screener-cache-"+(i+1)+".json");const packs=await Promise.all(files.map(async u=>{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error("Gagal memuat "+u+" HTTP "+r.status);return r.json();}));const all=packs.flatMap(p=>p.data||[]);state.cachedByTicker={};state.cacheUpdated=packs[0]?.updated||"tanggal tidak diketahui";state.nameMap={};state.symbols=[];for(const d of all){const t=normalizeTicker(d.ticker);if(!/^[A-Z0-9]{3,5}$/.test(t))continue;state.cachedByTicker[t]=d;state.nameMap[t]=d.name||t;state.symbols.push(t);}state.results=[];$("universeCount").textContent="Universe: "+state.symbols.length+" ticker";$("updatedAt").textContent="Data sumber: "+state.cacheUpdated;$("sourceStatus").textContent="Cache lokal berhasil dimuat: "+state.symbols.length+" emiten · data terakhir "+state.cacheUpdated+" · bukan harga real-time.";render();return state.symbols.length;}catch(e){$("sourceStatus").textContent="Gagal memuat data lokal: "+e.message;return 0;}}
+async function loadMasterUniverse(){
+ try{
+  const files=Array.from({length:7},(_,i)=>"./data/screener-cache-"+(i+1)+".json");
+  const [csvRes,...packResults]=await Promise.all([
+   fetch("./data/idx-tickers.csv",{cache:"no-store"}),
+   ...files.map(u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status+" "+u);return r.json();}))
+  ]);
+  if(!csvRes.ok)throw Error("Master ticker CSV HTTP "+csvRes.status);
+  const csv=await csvRes.text(),lines=csv.split(/\r?\n/).filter(Boolean),head=csvFields(lines.shift()||"").map(x=>x.trim().toLowerCase());
+  const codeCol=head.indexOf("code"),nameCol=head.indexOf("name");
+  if(codeCol<0)throw Error("Kolom code tidak ditemukan pada master ticker");
+  state.symbols=[];state.nameMap={};state.cachedByTicker={};
+  for(const line of lines){
+   const row=csvFields(line),ticker=normalizeTicker(row[codeCol]);
+   if(!/^[A-Z0-9]{3,5}$/.test(ticker))continue;
+   if(!state.nameMap[ticker])state.symbols.push(ticker);
+   state.nameMap[ticker]=(row[nameCol]||ticker).trim();
+  }
+  const packs=packResults.filter(p=>p&&Array.isArray(p.data));
+  for(const p of packs){
+   for(const d of p.data){
+    const t=normalizeTicker(d.ticker);if(!/^[A-Z0-9]{3,5}$/.test(t))continue;
+    state.cachedByTicker[t]=d;
+    if(!state.nameMap[t]){state.nameMap[t]=d.name||t;state.symbols.push(t);}
+   }
+  }
+  state.cacheUpdated=packs.map(p=>p.updated).filter(Boolean)[0]||"tanggal tidak diketahui";
+  state.results=[];state.universeLimit=100;
+  $("universeCount").textContent="Universe: "+state.symbols.length+" emiten";
+  $("updatedAt").textContent="Cache harga: "+state.cacheUpdated;
+  $("sourceStatus").textContent="Master emiten dimuat: "+state.symbols.length+" kode dari CSV · "+Object.keys(state.cachedByTicker).length+" emiten memiliki cache analisis. Harga untuk emiten lain diambil saat detail dibuka; sumber dapat tertunda dan bukan feed resmi real-time.";
+  render();return state.symbols.length;
+ }catch(e){
+  $("sourceStatus").textContent="Gagal memuat master emiten: "+e.message;
+  return 0;
+ }
+}
 let dataCedarApiKey="",artharaApiKey="";
 function toEpoch(v){if(typeof v==="number")return v>1e12?Math.floor(v/1000):v;const n=Date.parse(v);return Number.isFinite(n)?Math.floor(n/1000):NaN;}
 async function fetchArthara(ticker){
@@ -100,9 +136,61 @@ const up=last.close>last.open,body=Math.abs(last.close-last.open)/Math.max(.0001
 return {ticker:t,name:state.nameMap[t]||t,price:last.close,change,volume:last.volume,volRatio,rsi:rv,ema20:e20,ema50:e50,score,breakout,bull,oversold,reversal,big,smart,dist,whale:big&&body>=.45,bars:b,asof:last.time};}
 function matches(r,s){return s==="all"||(s==="breakout"&&r.breakout)||(s==="bull"&&r.bull)||(s==="reversal"&&r.reversal)||(s==="oversold"&&r.oversold);}
 function renderRows(target,rows){const el=$(target);el.innerHTML="";if(!rows.length){el.innerHTML='<div class="empty">Tidak ada emiten yang memenuhi kriteria berdasarkan data yang berhasil dimuat.</div>';return;}rows.forEach(r=>{const d=document.createElement("button");d.className="stock";d.style.textAlign="left";d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';d.querySelector(".ticker").textContent=r.ticker;d.querySelector(".stock-name").textContent=r.name;d.querySelector(".stock-meta").textContent="Rp "+fmt(r.price)+" · "+pct(r.change)+" · Vol "+fmt(r.volRatio)+"× avg20 · RSI "+fmt(r.rsi);d.querySelector(".score").textContent="Skor "+r.score;d.onclick=()=>openDetail(r);el.appendChild(d);});}
-function renderUniverse(){const q=$("search").value.trim().toUpperCase();const list=state.symbols.filter(t=>t.includes(q)||(state.nameMap[t]||"").toUpperCase().includes(q)).slice(0,100);const el=$("stockRows");el.innerHTML="";if(!list.length){el.innerHTML='<div class="empty">Kode emiten tidak ditemukan. Periksa daftar CSV atau kata pencarian.</div>';return;}list.forEach(t=>{const d=document.createElement("button");d.className="stock";d.style.textAlign="left";d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta">Terdaftar di daftar emiten · tekan Analisis daftar untuk mengambil harga</span></span><span class="score">Belum dipindai</span>';d.querySelector(".ticker").textContent=t;d.querySelector(".stock-name").textContent=state.nameMap[t]||t;d.onclick=()=>{const x=state.cachedByTicker?.[t];if(!x){$("sourceStatus").textContent="Data detail "+t+" tidak ditemukan di cache lokal.";return;}const bars=(x.candles||[]).map(c=>({time:toEpoch(c[4]),open:Number(c[0]),high:Number(c[1]),low:Number(c[2]),close:Number(c[3]),volume:Number(c[5]||0)})).filter(v=>[v.time,v.open,v.high,v.low,v.close,v.volume].every(Number.isFinite)&&v.close>0);const r={...x,ticker:t,name:state.nameMap[t]||x.name||t,price:Number(x.price)||Number(bars.at(-1)?.close)||0,change:Number(x.change)||0,volRatio:Number(x.volRatio)||0,rsi:Number(x.rsi)||0,score:Number(x.score)||0,bars,asof:bars.length?bars[bars.length-1].time:toEpoch(x.asof),source:"Cache lokal · data historis",breakout:Number(x.volRatio)>=2&&Number(x.price)>Number(x.ema20),bull:Number(x.price)>Number(x.ema20)&&Number(x.ema20)>Number(x.ema50)&&Number(x.rsi)>=45&&Number(x.rsi)<=70,oversold:Number(x.rsi)<30,reversal:Number(x.price)>Number(x.ema20)&&Number(x.ema20)<=Number(x.ema50),big:Number(x.volRatio)>=3,smart:Number(x.accumulation)>=55,dist:Number(x.distribution)>=55,whale:Number(x.volRatio)>=3};openDetail(r);};el.appendChild(d);});$("listDesc").textContent="Daftar emiten tersedia: "+state.symbols.length+" kode · menampilkan "+list.length+" pertama. Cari kode/nama atau tekan Analisis daftar untuk data harga.";}
+function renderUniverse(){
+ const q=$("search").value.trim().toUpperCase();
+ const matches=state.symbols.filter(t=>t.includes(q)||(state.nameMap[t]||"").toUpperCase().includes(q));
+ const limit=state.universeLimit||100,list=matches.slice(0,limit),el=$("stockRows");el.innerHTML="";
+ if(!list.length){el.innerHTML='<div class="empty">Kode emiten tidak ditemukan pada master ticker yang tersedia.</div>';return;}
+ list.forEach(t=>{
+  const cached=state.cachedByTicker?.[t],d=document.createElement("button");
+  d.className="stock";d.style.textAlign="left";
+  d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';
+  d.querySelector(".ticker").textContent=t;
+  d.querySelector(".stock-name").textContent=state.nameMap[t]||t;
+  d.querySelector(".stock-meta").textContent=cached?"Cache analisis tersedia · buka untuk grafik / coba data terbaru":"Terdaftar di master emiten · data harga belum di-cache";
+  d.querySelector(".score").textContent=cached?"Lihat detail":"Buka emiten";
+  d.onclick=()=>openTicker(t);el.appendChild(d);
+ });
+ if(matches.length>list.length){
+  const more=document.createElement("button");more.className="primary";more.style.marginTop="12px";
+  more.textContent="Tampilkan "+Math.min(100,matches.length-list.length)+" emiten berikutnya · "+list.length+"/"+matches.length;
+  more.onclick=()=>{state.universeLimit=limit+100;renderUniverse();};el.appendChild(more);
+ }
+ $("listDesc").textContent="Master ticker: "+state.symbols.length+" emiten · hasil pencarian "+matches.length+" · ditampilkan "+list.length+". Daftar emiten dan ketersediaan data harga dipisahkan agar kode tanpa data tetap dapat dicari.";
+}
+async function openTicker(t){
+ const cached=state.cachedByTicker?.[t];
+ $("sourceStatus").textContent="Mengambil data terbaru untuk "+t+"…";
+ try{
+  const live=await fetchBars(t),r=analyze(t,live.bars);r.source=live.source;
+  openDetail(r);$("sourceStatus").textContent="Data "+t+" berhasil diambil dari "+live.source+".";
+  return;
+ }catch(err){
+  if(cached){
+   const bars=(cached.candles||[]).map(c=>({time:toEpoch(c[4]),open:Number(c[0]),high:Number(c[1]),low:Number(c[2]),close:Number(c[3]),volume:c.length>5&&Number.isFinite(Number(c[5]))?Number(c[5]):null})).filter(v=>[v.time,v.open,v.high,v.low,v.close].every(Number.isFinite)&&v.close>0);
+   if(bars.length){
+    const r={...cached,ticker:t,name:state.nameMap[t]||cached.name||t,price:Number(cached.price)||bars[bars.length-1].close,change:Number(cached.change),volRatio:Number(cached.volRatio),rsi:Number(cached.rsi),score:Number(cached.score),bars,asof:bars[bars.length-1].time,source:"Cache lokal · "+(cached.asof||state.cacheUpdated)+" · feed terbaru gagal: "+err.message,breakout:Number(cached.volRatio)>=2&&Number(cached.price)>Number(cached.ema20),bull:Number(cached.price)>Number(cached.ema20)&&Number(cached.ema20)>Number(cached.ema50)&&Number(cached.rsi)>=45&&Number(cached.rsi)<=70,oversold:Number(cached.rsi)<30,reversal:Number(cached.price)>Number(cached.ema20)&&Number(cached.ema20)<=Number(cached.ema50),big:Number(cached.volRatio)>=3,smart:Number(cached.accumulation)>=55,dist:Number(cached.distribution)>=55,whale:Number(cached.volRatio)>=3};
+    openDetail(r);$("sourceStatus").textContent="Feed terbaru "+t+" gagal. Menampilkan cache historis dengan label sumber dan tanggalnya.";
+    return;
+   }
+  }
+  $("sourceStatus").textContent="Data harga "+t+" belum tersedia. Feed gagal: "+err.message+". Kode emiten tetap ada di master, tetapi tidak dibuatkan harga atau candle palsu.";
+ }
+}
 function render(){const q=$("search").value.trim().toUpperCase();if(!state.results.length){renderUniverse();$("resultBadge").textContent=state.symbols.length+" emiten";return;}let rows=state.results.filter(r=>matches(r,$("signal").value));if(q)rows=rows.filter(r=>r.ticker.includes(q)||r.name.toUpperCase().includes(q));const sort=$("sort").value;rows.sort((a,b)=>sort==="volume"?b.volRatio-a.volRatio:sort==="change"?b.change-a.change:sort==="ticker"?a.ticker.localeCompare(b.ticker):b.score-a.score);renderRows("stockRows",rows);$("listDesc").textContent=rows.length+" hasil · "+state.results.length+" emiten berhasil dihitung · "+now();$("resultBadge").textContent=rows.length+" hasil";}
-async function scan(){if(state.busy)return;state.busy=true;$("scan").disabled=true;$("sourceStatus").textContent="Memuat analisis dari cache lokal...";state.results=Object.values(state.cachedByTicker||{}).map(d=>{const bars=(d.candles||[]).map(c=>({time:toEpoch(c[4]),open:Number(c[0]),high:Number(c[1]),low:Number(c[2]),close:Number(c[3]),volume:0})).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite)&&x.close>0);const change=Number(d.change)||0,volRatio=Number(d.volRatio)||0,rsi=Number(d.rsi)||0,price=Number(d.price)||0;return {...d,ticker:normalizeTicker(d.ticker),price,change,volRatio,rsi,score:Number(d.score)||0,bars,asof:bars.length?bars[bars.length-1].time:toEpoch(d.asof),source:"Cache lokal · data harian",breakout:volRatio>=2&&price>Number(d.ema20),bull:price>Number(d.ema20)&&Number(d.ema20)>Number(d.ema50)&&rsi>=45&&rsi<=70,oversold:rsi<30,reversal:price>Number(d.ema20)&&Number(d.ema20)<=Number(d.ema50),big:volRatio>=3,smart:Number(d.accumulation)>=55,dist:Number(d.distribution)>=55,whale:volRatio>=3};});state.busy=false;$("scan").disabled=false;$("updatedAt").textContent="Data cache: "+state.cacheUpdated;$("sourceStatus").textContent="Selesai: "+state.results.length+" emiten dimuat dari cache lokal. Data mengikuti tanggal sumber; bukan real-time.";render();updateCategories();}
+async function scan(){
+ if(state.busy)return;state.busy=true;$("scan").disabled=true;
+ $("sourceStatus").textContent="Menghitung emiten yang memiliki cache harga…";
+ state.results=Object.values(state.cachedByTicker||{}).map(d=>{
+  const bars=(d.candles||[]).map(c=>({time:toEpoch(c[4]),open:Number(c[0]),high:Number(c[1]),low:Number(c[2]),close:Number(c[3]),volume:c.length>5&&Number.isFinite(Number(c[5]))?Number(c[5]):null})).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite)&&x.close>0);
+  const change=Number(d.change),volRatio=Number(d.volRatio),rsiValue=Number(d.rsi),price=Number(d.price);
+  return {...d,ticker:normalizeTicker(d.ticker),name:state.nameMap[normalizeTicker(d.ticker)]||d.name||d.ticker,price,change,volRatio,rsi:rsiValue,score:Number(d.score),bars,asof:bars.length?bars[bars.length-1].time:toEpoch(d.asof),source:"Cache lokal · "+(d.asof||state.cacheUpdated),breakout:volRatio>=2&&price>Number(d.ema20),bull:price>Number(d.ema20)&&Number(d.ema20)>Number(d.ema50)&&rsiValue>=45&&rsiValue<=70,oversold:rsiValue<30,reversal:price>Number(d.ema20)&&Number(d.ema20)<=Number(d.ema50),big:volRatio>=3,smart:Number(d.accumulation)>=55,dist:Number(d.distribution)>=55,whale:volRatio>=3};
+ }).filter(r=>Number.isFinite(r.price)&&r.price>0);
+ state.busy=false;$("scan").disabled=false;
+ $("updatedAt").textContent="Cache harga: "+state.cacheUpdated;
+ $("sourceStatus").textContent="Selesai: "+state.results.length+" emiten dengan cache dianalisis dari "+state.symbols.length+" kode master. Emiten tanpa cache tetap dapat dicari; buka detail untuk mencoba feed data. Data cache bukan real-time.";
+ render();updateCategories();
+}
 function updateCategories(){const groups={whale:state.results.filter(x=>x.whale),big:state.results.filter(x=>x.big),smart:state.results.filter(x=>x.smart),dist:state.results.filter(x=>x.dist)};Object.entries(groups).forEach(([k,v])=>$("count-"+k).textContent=v.length+" emiten lolos");state.groups=groups;}
 const labels={whale:["🐋 Radar Ikan Paus","Volume ≥3× rata-rata 20 hari dan candle menunjukkan pergerakan nyata."],big:["🐳 Big Money","Lonjakan volume ≥3× rata-rata 20 hari; bukan bukti pelaku institusi."],smart:["🧠 Smart Money","Volume ≥1,5×, harga naik dan di atas EMA20; estimasi berbasis OHLCV."],dist:["🚨 Distribusi / Potensi Exit","Volume ≥1,5×, candle turun dan perubahan harian negatif."]};
 function openCategory(k){const [title,desc]=labels[k];$("categoryTitle").textContent=title;$("categoryDesc").textContent=desc;renderRows("categoryRows",state.groups?.[k]||[]);setView("category");}
@@ -116,21 +204,21 @@ function drawChart(b){
  const left=76,right=18,top=24,priceBottom=385,volTop=415,volBottom=510;
  const lo=Math.min(...a.map(x=>x.low)),hi=Math.max(...a.map(x=>x.high));
  const pad=(hi-lo)*.08||Math.max(1,hi*.01),min=lo-pad,max=hi+pad,span=max-min||1;
- const maxVol=Math.max(...a.map(x=>x.volume),1),step=(w-left-right)/a.length,bw=Math.max(2,Math.min(12,step*.62));
+ const maxVol=Math.max(...a.map(x=>Number(x.volume)||0),1),step=(w-left-right)/a.length,bw=Math.max(2,Math.min(12,step*.62));
  const y=v=>priceBottom-(v-min)/span*(priceBottom-top);
  ctx.font="17px system-ui";ctx.textAlign="right";ctx.textBaseline="middle";
  for(let k=0;k<=5;k++){const val=max-(max-min)*k/5,yy=y(val);ctx.strokeStyle="#203b53";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillStyle="#91a8bd";ctx.fillText(Math.round(val).toLocaleString("id-ID"),left-10,yy);}
  ctx.strokeStyle="#29465e";ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,volBottom);ctx.lineTo(w-right,volBottom);ctx.stroke();
- a.forEach((x,i)=>{const cx=left+(i+.5)*step,up=x.close>=x.open,col=up?"#28c995":"#ff647c";ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,y(x.high));ctx.lineTo(cx,y(x.low));ctx.stroke();const yo=y(Math.max(x.open,x.close)),yc=y(Math.min(x.open,x.close));ctx.fillStyle=col;ctx.fillRect(cx-bw/2,yo,bw,Math.max(2,yc-yo));ctx.fillStyle=up?"#246e62":"#793c50";const vh=x.volume/maxVol*(volBottom-volTop);ctx.fillRect(cx-bw/2,volBottom-vh,bw,vh);});
+ a.forEach((x,i)=>{const cx=left+(i+.5)*step,up=x.close>=x.open,col=up?"#28c995":"#ff647c";ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,y(x.high));ctx.lineTo(cx,y(x.low));ctx.stroke();const yo=y(Math.max(x.open,x.close)),yc=y(Math.min(x.open,x.close));ctx.fillStyle=col;ctx.fillRect(cx-bw/2,yo,bw,Math.max(2,yc-yo));if(Number.isFinite(x.volume)&&x.volume>0){ctx.fillStyle=up?"#246e62":"#793c50";const vh=x.volume/maxVol*(volBottom-volTop);ctx.fillRect(cx-bw/2,volBottom-vh,bw,vh);}});
  function emaLine(period,color){const closes=b.map(x=>x.close),k=2/(period+1);let value=closes[0];const all=[value];for(let i=1;i<closes.length;i++){value=closes[i]*k+value*(1-k);all.push(value);}const values=all.slice(-a.length);ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();values.forEach((v,i)=>{const px=left+(i+.5)*step,py=y(v);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.stroke();}
  emaLine(20,"#f6c453");emaLine(50,"#5ab7ff");
  ctx.fillStyle="#91a8bd";ctx.font="15px system-ui";ctx.textAlign="center";ctx.textBaseline="top";
  const ticks=5;for(let k=0;k<ticks;k++){const i=Math.min(a.length-1,Math.round(k*(a.length-1)/(ticks-1))),x=left+(i+.5)*step;ctx.fillText(new Date(a[i].time*1000).toLocaleDateString("id-ID",{day:"2-digit",month:"short"}),x,volBottom+13);}
- ctx.textAlign="left";ctx.fillStyle="#91a8bd";ctx.fillText("VOLUME",left,volTop-18);
+ ctx.textAlign="left";ctx.fillStyle="#91a8bd";ctx.fillText(a.some(x=>Number.isFinite(x.volume)&&x.volume>0)?"VOLUME":"VOLUME TIDAK TERSEDIA PADA CACHE",left,volTop-18);
 }
-function showChartHover(event){const point=event.touches?.[0]||event,c=$("priceChart"),rect=c.getBoundingClientRect(),x=(point.clientX-rect.left)/rect.width*c.width,left=76,right=18,step=(c.width-left-right)/activeChartBars.length,i=Math.max(0,Math.min(activeChartBars.length-1,Math.floor((x-left)/step))),b=activeChartBars[i];if(!b)return;$("chartHover").textContent=new Date(b.time*1000).toLocaleDateString("id-ID")+" · O "+fmt(b.open)+" · H "+fmt(b.high)+" · L "+fmt(b.low)+" · C "+fmt(b.close)+" · Vol "+fmt(b.volume);}
+function showChartHover(event){const point=event.touches?.[0]||event,c=$("priceChart"),rect=c.getBoundingClientRect(),x=(point.clientX-rect.left)/rect.width*c.width,left=76,right=18,step=(c.width-left-right)/activeChartBars.length,i=Math.max(0,Math.min(activeChartBars.length-1,Math.floor((x-left)/step))),b=activeChartBars[i];if(!b)return;$("chartHover").textContent=new Date(b.time*1000).toLocaleDateString("id-ID")+" · O "+fmt(b.open)+" · H "+fmt(b.high)+" · L "+fmt(b.low)+" · C "+fmt(b.close)+" · Vol "+(Number.isFinite(b.volume)?fmt(b.volume):"tidak tersedia");}
 
-$("priceChart").addEventListener("mousemove",showChartHover);$("priceChart").addEventListener("touchstart",showChartHover,{passive:true});$("chartRanges").addEventListener("click",e=>{const btn=e.target.closest("button[data-range]");if(!btn)return;activeChartRange=Number(btn.dataset.range);document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x===btn));if(state.currentStock)drawChart(state.currentStock.bars);});$("scan").onclick=scan;$("refresh").onclick=scan;$("search").oninput=render;$("signal").onchange=render;$("sort").onchange=render;document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>openCategory(b.dataset.view));$("categoryBack").onclick=showHome;$("detailBack").onclick=()=>{if(state.previous==="category")setView("category");else showHome();};$("floatBack").onclick=()=>{if(state.view==="detail")$("detailBack").click();else if(state.view==="category")showHome();else window.scrollTo({top:0,behavior:"smooth"});};$("floatSearch").onclick=()=>{showHome();$("search").focus();window.scrollTo({top:$("search").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});};
+$("priceChart").addEventListener("mousemove",showChartHover);$("priceChart").addEventListener("touchstart",showChartHover,{passive:true});$("chartRanges").addEventListener("click",e=>{const btn=e.target.closest("button[data-range]");if(!btn)return;activeChartRange=Number(btn.dataset.range);document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x===btn));if(state.currentStock)drawChart(state.currentStock.bars);});$("scan").onclick=scan;$("refresh").onclick=scan;$("search").oninput=()=>{state.universeLimit=100;render();};$("signal").onchange=render;$("sort").onchange=render;document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>openCategory(b.dataset.view));$("categoryBack").onclick=showHome;$("detailBack").onclick=()=>{if(state.previous==="category")setView("category");else showHome();};$("floatBack").onclick=()=>{if(state.view==="detail")$("detailBack").click();else if(state.view==="category")showHome();else window.scrollTo({top:0,behavior:"smooth"});};$("floatSearch").onclick=()=>{showHome();$("search").focus();window.scrollTo({top:$("search").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});};
 window.addEventListener("load",()=>{loadMasterUniverse();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});});
 let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});$("installApp").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else alert("Untuk memasang di Android: buka menu Chrome (⋮), lalu pilih Tambahkan ke layar utama atau Instal aplikasi.");};
 </script></body></html>
