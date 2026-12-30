@@ -29,9 +29,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <div class="hero hero-layout"><div class="hero-copy"><h1>Market Screener</h1><p>Temukan saham berdasarkan momentum, tren, volume, dan struktur harga. Hasil hanya ditampilkan jika data historis berhasil dimuat.</p><div class="metrics"><span class="chip" id="universeCount">Universe: belum dimuat</span><span class="chip" id="updatedAt">Data: belum tersedia</span></div><div class="status warn">Catatan akurasi: indikator dihitung dari OHLCV yang berhasil diambil. Big Money, Smart Money, Radar Paus, dan Distribusi adalah estimasi aktivitas harga-volume, bukan data broker summary atau transaksi institusi.</div></div><img class="hero-photo" src="assets/dashboard-photo.webp" alt="Foto dekoratif pada dasbor Ajirama Screener" loading="eager"></div>
 <div class="section-heading"><h2>Radar & aktivitas pasar</h2><span class="section-note">Pilih panel untuk melihat emiten</span></div><div class="grid" id="radarCards">
 <button class="radar" data-view="whale"><strong>🐋 RADAR IKAN PAUS</strong><span>Lonjakan volume & pergerakan harga</span><span class="count" id="count-whale">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="whale">↻ Perbarui panel</span></button>
-<button class="radar" data-view="big"><strong>🐳 BIG MONEY</strong><span>Aktivitas volume besar</span><span class="count" id="count-big">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="big">↻ Perbarui panel</span></button>
 <button class="radar" data-view="smart"><strong>🧠 SMART MONEY</strong><span>Akumulasi: volume, CMF, CLV & OBV</span><span class="count" id="count-smart">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="smart">↻ Perbarui panel</span></button>
 <button class="radar" data-view="dist"><strong>🚨 DISTRIBUSI</strong><span>Distribusi: volume, CMF, CLV & OBV</span><span class="count" id="count-dist">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="dist">↻ Perbarui panel</span></button>
+</div>
+<div class="section-heading"><h2>Screener Teknikal</h2><span class="section-note">Sinyal teknikal terdeteksi dari candle historis</span></div>
+<div class="grid" id="technicalRadarCards">
+<button class="radar" data-view="ma20"><strong>📈 BREAKOUT MA20</strong><span>Harga menembus MA20 dari bawah ke atas</span><span class="count" id="count-ma20">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="ma20">↻ Perbarui panel</span></button>
+<button class="radar" data-view="rsi-gc"><strong>🟢 GOLDEN CROSS RSI</strong><span>RSI memotong naik garis rata-rata RSI 9</span><span class="count" id="count-rsi-gc">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="rsi-gc">↻ Perbarui panel</span></button>
+<button class="radar" data-view="macd-gc"><strong>🟡 GOLDEN CROSS MACD</strong><span>MACD memotong naik garis signal</span><span class="count" id="count-macd-gc">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="macd-gc">↻ Perbarui panel</span></button>
 </div>
 <div class="status" id="sourceStatus">Master ticker lokal dimuat otomatis. Untuk memeriksa perubahan emiten terbaru, lihat direktori resmi BEI: <a href="https://idx.co.id/en/listed-companies/company-profiles/" target="_blank" rel="noopener" style="color:var(--blue)">Daftar Perusahaan Tercatat BEI ↗</a>. Data harga tetap bergantung pada sumber historis yang tersedia.</div>
 <div class="section-heading"><h2>Filter & pencarian</h2><span class="section-note">Atur kriteria analisis</span></div><div class="toolbar"><input class="wide" id="search" placeholder="Cari ticker / nama emiten (contoh BBCA.JK)"><select id="signal"><option value="all">Semua sinyal</option><option value="breakout">High Volume Breakout</option><option value="bull">Rebound Bullish</option><option value="reversal">Reversal</option><option value="oversold">RSI Oversold</option></select><select id="sort"><option value="score">Urutkan: skor teknikal</option><option value="volume">Volume tertinggi</option><option value="change">Perubahan harga</option><option value="ticker">Ticker A-Z</option></select><button id="scan" class="primary">Analisis daftar</button></div>
@@ -122,6 +127,17 @@ async function fetchBars(ticker){const bars=await fetchYahoo(ticker);return {bar
 function avg(a,n){const x=a.slice(-n);return x.length?x.reduce((s,v)=>s+v,0)/x.length:NaN}
 function ema(a,n){const k=2/(n+1);let v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
 function rsi(a,n=14){if(a.length<=n)return NaN;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}if(l===0)return 100;return 100-100/(1+(g/n)/(l/n))}
+function emaSeries(a,n){if(!a.length)return [];const k=2/(n+1),out=[a[0]];for(let i=1;i<a.length;i++)out.push(a[i]*k+out[i-1]*(1-k));return out;}
+function rsiSeries(a,n=14){return a.map((_,i)=>i<n?NaN:rsi(a.slice(0,i+1),n));}
+function technicalSignals(bars){
+ const c=bars.map(x=>Number(x.close)).filter(Number.isFinite);
+ if(c.length<35)return {ma20Breakout:false,rsiGoldenCross:false,macdGoldenCross:false,ma20:NaN,rsiSignal:NaN,macd:NaN,macdSignal:NaN,macdHist:NaN};
+ const ma20=c.map((_,i)=>i<19?NaN:avg(c.slice(i-19,i+1),20));
+ const rsiVals=rsiSeries(c,14),rsiAvg=rsiVals.map((_,i)=>i<22?NaN:avg(rsiVals.slice(i-8,i+1),9));
+ const e12=emaSeries(c,12),e26=emaSeries(c,26),macdVals=c.map((_,i)=>e12[i]-e26[i]),sigVals=emaSeries(macdVals,9);
+ const n=c.length,prev=n-2,last=n-1;
+ return {ma20:ma20[last],ma20Breakout:Number.isFinite(ma20[prev])&&c[prev]<=ma20[prev]&&c[last]>ma20[last],ma20BreakoutPrev:c[prev]<=ma20[prev],rsi:rsiVals[last],rsiSignal:rsiAvg[last],rsiGoldenCross:Number.isFinite(rsiAvg[prev])&&Number.isFinite(rsiAvg[last])&&rsiVals[prev]<=rsiAvg[prev]&&rsiVals[last]>rsiAvg[last],macd:macdVals[last],macdSignal:sigVals[last],macdHist:macdVals[last]-sigVals[last],macdGoldenCross:macdVals[prev]<=sigVals[prev]&&macdVals[last]>sigVals[last]};
+}
 function analyze(t,b){
  const c=b.map(x=>x.close),last=b[b.length-1],prev=b[b.length-2];
  const vols=b.map(x=>Number(x.volume)||0),avgVol20=avg(vols.slice(0,-1),20),avgVol60=avg(vols.slice(0,-1),60);
@@ -146,7 +162,7 @@ function analyze(t,b){
  const smart=big&&cmf20>0.05&&avgClv>0.1&&obvTrend>0&&accumulation>=60;
  const dist=big&&cmf20< -0.05&&avgClv< -0.1&&obvTrend<0&&distribution>=60;
  const valueTraded=last.close*last.volume;
- return {ticker:t,name:state.nameMap[t]||t,price:last.close,change,volume:last.volume,avgVol20,avgVol60,volRatio,volRatio60,cmf20,avgClv,obvTrend,valueTraded,rsi:rv,ema20:e20,ema50:e50,score,accumulation,distribution,breakout,bull,oversold,reversal,big,smart,dist,whale:big&&(smart||dist)&&body>=.3,bars:b,asof:last.time};
+ return {ticker:t,name:state.nameMap[t]||t,price:last.close,change,volume:last.volume,avgVol20,avgVol60,volRatio,volRatio60,cmf20,avgClv,obvTrend,valueTraded,rsi:rv,ema20:e20,ema50:e50,score,accumulation,distribution,breakout,bull,oversold,reversal,big,smart,dist,whale:big&&(smart||dist)&&body>=.3,...technicalSignals(b),bars:b,asof:last.time};
 }
 function matches(r,s){return s==="all"||(s==="breakout"&&r.breakout)||(s==="bull"&&r.bull)||(s==="reversal"&&r.reversal)||(s==="oversold"&&r.oversold);}
 function renderRows(target,rows){
@@ -240,15 +256,15 @@ async function scan(){
  state.results=Object.values(state.cachedByTicker||{}).map(d=>{
   const bars=(d.candles||[]).map(c=>({time:toEpoch(c[4]),open:Number(c[0]),high:Number(c[1]),low:Number(c[2]),close:Number(c[3]),volume:c.length>5&&Number.isFinite(Number(c[5]))?Number(c[5]):null})).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite)&&x.close>0);
   const change=Number(d.change),volRatio=Number(d.volRatio),rsiValue=Number(d.rsi),price=Number(d.price);
-  return {...d,ticker:normalizeTicker(d.ticker),name:state.nameMap[normalizeTicker(d.ticker)]||d.name||d.ticker,price,change,volRatio,rsi:rsiValue,score:Number(d.score),bars,asof:bars.length?bars[bars.length-1].time:toEpoch(d.asof),source:"Cache lokal · "+(d.asof||state.cacheUpdated),breakout:volRatio>=2&&price>Number(d.ema20),bull:price>Number(d.ema20)&&Number(d.ema20)>Number(d.ema50)&&rsiValue>=45&&rsiValue<=70,oversold:rsiValue<30,reversal:price>Number(d.ema20)&&Number(d.ema20)<=Number(d.ema50),big:volRatio>=3,smart:Number(d.accumulation)>=55,dist:Number(d.distribution)>=55,whale:volRatio>=3};
+  return {...d,ticker:normalizeTicker(d.ticker),name:state.nameMap[normalizeTicker(d.ticker)]||d.name||d.ticker,price,change,volRatio,rsi:rsiValue,score:Number(d.score),bars,asof:bars.length?bars[bars.length-1].time:toEpoch(d.asof),source:"Cache lokal · "+(d.asof||state.cacheUpdated),breakout:volRatio>=2&&price>Number(d.ema20),bull:price>Number(d.price)&&Number(d.ema20)>Number(d.ema50)&&rsiValue>=45&&rsiValue<=70,oversold:rsiValue<30,reversal:price>Number(d.ema20)&&Number(d.ema20)<=Number(d.ema50),big:volRatio>=3,smart:Number(d.accumulation)>=55,dist:Number(d.distribution)>=55,whale:volRatio>=3,...technicalSignals(bars)};
  }).filter(r=>Number.isFinite(r.price)&&r.price>0);
  state.busy=false;$("scan").disabled=false;
  $("updatedAt").textContent="Snapshot cache: "+state.cacheUpdated;
  $("sourceStatus").textContent="Selesai: "+state.results.length+" emiten dengan cache dianalisis dari "+state.symbols.length+" kode master. Emiten tanpa cache tetap dapat dicari; buka detail untuk mencoba feed data. Data cache bukan real-time.";
  render();updateCategories();
 }
-function updateCategories(){const groups={whale:state.results.filter(x=>x.whale),big:state.results.filter(x=>x.big),smart:state.results.filter(x=>x.smart),dist:state.results.filter(x=>x.dist)};Object.entries(groups).forEach(([k,v])=>$("count-"+k).textContent=v.length+" emiten lolos");state.groups=groups;}
-const labels={whale:["🐋 Radar Ikan Paus","Volume ≥3× rata-rata 20 hari dan candle menunjukkan pergerakan nyata."],big:["🐳 Big Money","Lonjakan volume ≥3× rata-rata 20 hari; bukan bukti pelaku institusi."],smart:["🧠 Smart Money","Volume ≥1,5×, harga naik dan di atas EMA20; estimasi berbasis OHLCV."],dist:["🚨 Distribusi / Potensi Exit","Volume ≥1,5×, candle turun dan perubahan harian negatif."]};
+function updateCategories(){const groups={whale:state.results.filter(x=>x.whale),smart:state.results.filter(x=>x.smart),dist:state.results.filter(x=>x.dist),ma20:state.results.filter(x=>x.ma20Breakout), "rsi-gc":state.results.filter(x=>x.rsiGoldenCross), "macd-gc":state.results.filter(x=>x.macdGoldenCross)};Object.entries(groups).forEach(([k,v])=>{const el=$("count-"+k);if(el)el.textContent=v.length+" emiten lolos";});state.groups=groups;}
+const labels={whale:["🐋 Radar Ikan Paus","Lonjakan volume dan pergerakan harga; proksi OHLCV."],smart:["🧠 Smart Money","Akumulasi: volume, CMF, CLV dan OBV; proksi OHLCV."],dist:["🚨 Distribusi / Potensi Exit","Distribusi: volume, CMF, CLV dan OBV; proksi OHLCV."],ma20:["📈 Breakout MA20","Harga penutupan candle terakhir menembus SMA20 dari bawah ke atas. Sinyal dihitung dari candle historis yang tersedia."],"rsi-gc":["🟢 Golden Cross RSI","RSI 14 memotong ke atas rata-rata sederhana RSI 9 pada candle terakhir."],"macd-gc":["🟡 Golden Cross MACD","Garis MACD (EMA12−EMA26) memotong ke atas garis signal EMA9 pada candle terakhir."]};
 function openCategory(k){const [title,desc]=labels[k];$("categoryTitle").textContent=title;$("categoryDesc").textContent=desc;renderRows("categoryRows",state.groups?.[k]||[]);setView("category");}
 function openDetail(r){
  state.currentStock=r; $("detailName").textContent=r.name||r.ticker; $("detailTicker").textContent=r.ticker;
