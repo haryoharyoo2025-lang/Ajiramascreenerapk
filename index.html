@@ -122,7 +122,7 @@ function renderRows(target,rows){
  if(!rows.length){el.innerHTML='<div class="empty">Tidak ada emiten yang memenuhi kriteria berdasarkan data yang berhasil dimuat.</div>';return;}
  rows.forEach(r=>{
   const d=document.createElement("button");d.className="stock";d.style.textAlign="left";
-  d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>'+flowBadge(cached||{});
+  d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>'+flowBadge(r);
   d.querySelector(".ticker").textContent=r.ticker;d.querySelector(".stock-name").textContent=r.name||r.ticker;
   const meta=d.querySelector(".stock-meta");
   meta.textContent="Buka Rp "+shown(r.bars?.[r.bars.length-1]?.open)+" · Tutup Rp "+shown(r.bars?.[r.bars.length-1]?.close)+"\\nTerakhir ";
