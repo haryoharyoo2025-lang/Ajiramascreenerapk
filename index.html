@@ -13,9 +13,9 @@ button,input,select{font:inherit}button{border:1px solid var(--line);background:
 main{max-width:1050px;margin:auto;padding:16px}.hero,.panel,.toolbar,.detail{background:linear-gradient(145deg,#102943,#0a1b2d);border:1px solid var(--line);border-radius:20px;padding:17px;margin:0 0 15px;box-shadow:0 12px 30px #0002}.hero-layout{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:14px;overflow:hidden}.hero-photo{width:112px;height:166px;object-fit:cover;object-position:center 24%;border-radius:15px;border:1px solid #47718e;box-shadow:0 8px 24px #0005}.hero-copy{min-width:0}
 h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}p{color:var(--muted);margin:5px 0 10px}.sub{font-size:12px;color:var(--muted)}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}.section-heading h2{margin:0}.section-note{font-size:11px;color:var(--muted)}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.radar{min-height:148px;text-align:left;display:flex;flex-direction:column;gap:6px;padding:15px;background:#0b1d30}.radar strong{font-size:17px}.radar .count{font-size:13px;color:var(--muted)}.radar .open{color:var(--blue);margin-top:auto}
-.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px}.toolbar input,.toolbar select,.provider-settings input{min-width:0;width:100%;border:1px solid var(--line);border-radius:12px;background:#07182a;color:var(--text);padding:12px}.toolbar .wide{grid-column:1/-1}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px}.toolbar input,.toolbar select,.toolbar .wide{grid-column:1/-1}
 .metrics{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{background:#18344e;border:1px solid #2b506d;border-radius:10px;padding:7px 10px;font-size:12px;color:#c9d9e9}
-.rows{display:flex;flex-direction:column}.stock{display:grid;grid-template-columns:66px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #203c55}.ticker{font-weight:850;font-size:17px}.stock-name{font-size:13px;color:var(--muted)}.stock-meta{font-size:12px;color:var(--muted)}.score{font-weight:800;color:var(--green);white-space:nowrap}.empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.rows{display:flex;flex-direction:column}.stock{display:grid;grid-template-columns:66px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #203c55}.ticker{font-weight:850;font-size:17px}.stock-name{font-size:13px;color:var(--muted)}.stock-meta{font-size:12px;color:var(--muted);white-space:pre-line}.score{font-weight:800;color:var(--green);white-space:nowrap}.empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
 .status{border-radius:12px;padding:10px 12px;background:#142b42;color:#bcd0e4;font-size:13px;margin:10px 0}.status.warn{border:1px solid #8b6232;color:#ffd49a}.status.ok{border:1px solid #286a58;color:#8ce8c5}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.detail-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.price{font-size:25px;font-weight:850}.chart-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.chart-toolbar .tabs button{padding:7px 12px;font-size:12px}.chart-legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}.chart-legend span{display:flex;align-items:center;gap:4px}.chart-legend i{display:inline-block;width:13px;height:3px;border-radius:2px}.candle-up{background:#28c995}.candle-down{background:#ff647c}.ema20{background:#f6c453}.ema50{background:#5ab7ff}.volume-key{background:#6b89a5}.chart-wrap{position:relative}.chart{width:100%;height:clamp(260px,48vw,430px);display:block;background:#081a2b;border:1px solid var(--line);border-radius:14px;margin:10px 0;touch-action:pan-y}.chart-hover{min-height:26px;color:#c2d4e5;font-size:12px;padding:3px 2px;font-variant-numeric:tabular-nums}.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px}.tabs button{white-space:nowrap}.active{outline:2px solid var(--blue)}
 .float{position:fixed;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:flex;justify-content:center;gap:8px;padding:8px;background:#071323eF;border:1px solid #24445f;border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 5px 22px #0008}.float button{flex:1;max-width:190px;border-radius:13px;box-shadow:none;padding:11px 9px;background:#075b83;border:1px solid #4ac8fa;font-size:13px}.float button:last-child{background:#16334b;border-color:#31516c}.float button:disabled{opacity:.55}.radar .panel-refresh{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:4px;padding:6px 10px;border:1px solid #3a718f;border-radius:9px;background:#123b57;color:#bceaff;font-size:12px;font-weight:750}.radar .open{margin-top:0}
@@ -23,7 +23,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.toolbar{grid-template-columns:2fr 1fr 1fr 1fr}.toolbar .wide{grid-column:auto}.hero{padding:23px}.hero-layout{grid-template-columns:minmax(0,1fr) 150px}.hero-photo{width:150px;height:190px}}@media(max-width:420px){.hero-layout{grid-template-columns:minmax(0,1fr) 92px;gap:9px;padding:13px}.hero-photo{width:92px;height:138px}.hero-layout h1{font-size:21px}.hero-layout p{font-size:13px}.hero-layout .metrics{gap:5px}.hero-layout .chip{font-size:10px;padding:5px 7px}}
 </style></head>
 <body>
-<header><div class="brand">AJIRAMA SCREENER<small>BEI · DATA BERBASIS HARGA & VOLUME</small></div><div class="actions"><button id="installApp">Pasang aplikasi</button><button id="refresh">↻ Perbarui</button></div></header>
+<header><div class="brand">AJIRAMA SCREENER<small>BEI · DATA BERBASIS HARGA & VOLUME</small></div><div class="actions"><button id="refresh">↻ Perbarui</button></div></header>
 <main>
 <section id="home">
 <div class="hero hero-layout"><div class="hero-copy"><h1>Market Screener</h1><p>Temukan saham berdasarkan momentum, tren, volume, dan struktur harga. Hasil hanya ditampilkan jika data historis berhasil dimuat.</p><div class="metrics"><span class="chip" id="universeCount">Universe: belum dimuat</span><span class="chip" id="updatedAt">Data: belum tersedia</span></div><div class="status warn">Catatan akurasi: indikator dihitung dari OHLCV yang berhasil diambil. Big Money, Smart Money, Radar Paus, dan Distribusi adalah estimasi aktivitas harga-volume, bukan data broker summary atau transaksi institusi.</div></div><img class="hero-photo" src="assets/dashboard-photo.webp" alt="Foto dekoratif pada dasbor Ajirama Screener" loading="eager"></div>
@@ -34,15 +34,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <button class="radar" data-view="dist"><strong>🚨 DISTRIBUSI</strong><span>Tekanan jual berbasis harga-volume</span><span class="count" id="count-dist">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="dist">↻ Perbarui panel</span></button>
 </div>
 <div class="status" id="sourceStatus">Master ticker lokal dimuat otomatis. Untuk memeriksa perubahan emiten terbaru, lihat direktori resmi BEI: <a href="https://idx.co.id/en/listed-companies/company-profiles/" target="_blank" rel="noopener" style="color:var(--blue)">Daftar Perusahaan Tercatat BEI ↗</a>. Data harga tetap bergantung pada sumber historis yang tersedia.</div>
-<section class="panel provider-settings">
- <div class="panel-head"><div><h2>Pengaturan sumber data</h2><div class="section-note">Kunci API opsional · hanya disimpan di memori tab ini</div></div><span class="chip">Provider</span></div>
- <div class="grid">
-  <label>Arthara API key<input id="artharaKey" type="password" autocomplete="off" placeholder="Masukkan API key Arthara"></label>
-  <label>DataCedar API key<input id="dataCedarKey" type="password" autocomplete="off" placeholder="Masukkan API key DataCedar"></label>
- </div>
- <div class="actions" style="margin-top:10px"><button id="saveProviderKeys" class="primary">Terapkan kunci</button><button id="clearProviderKeys">Hapus kunci sesi</button></div>
- <div id="providerStatus" class="status">Tanpa API key, aplikasi mencoba Yahoo Finance sebagai fallback tidak resmi. Untuk data pasar yang konsisten, gunakan penyedia berizin dan verifikasi ketentuan lisensinya.</div>
-</section>
 <div class="section-heading"><h2>Filter & pencarian</h2><span class="section-note">Atur kriteria analisis</span></div><div class="toolbar"><input class="wide" id="search" placeholder="Cari ticker / nama emiten (contoh BBCA.JK)"><select id="signal"><option value="all">Semua sinyal</option><option value="breakout">High Volume Breakout</option><option value="bull">Rebound Bullish</option><option value="reversal">Reversal</option><option value="oversold">RSI Oversold</option></select><select id="sort"><option value="score">Urutkan: skor teknikal</option><option value="volume">Volume tertinggi</option><option value="change">Perubahan harga</option><option value="ticker">Ticker A-Z</option></select><button id="scan" class="primary">Analisis daftar</button></div>
 <div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2 id="listTitle">Hasil Screener</h2><div class="section-note">Daftar emiten sesuai filter aktif</div></div><span class="chip" id="resultBadge">Belum dipindai</span></div><div class="sub" id="listDesc">Belum ada data hasil analisis.</div><div class="rows" id="stockRows"><div class="empty">Impor daftar ticker lalu tekan Analisis daftar.</div></div></div>
 </section>
@@ -60,6 +51,7 @@ const now=()=>new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"s
 function setView(v){state.previous=state.view;state.view=v;["home","category","detail"].forEach(x=>$(x).classList.toggle("hidden",x!==v));}
 function showHome(){state.view="home";["home","category","detail"].forEach(x=>$(x).classList.toggle("hidden",x!=="home"));}
 function normalizeTicker(s){return String(s||"").trim().toUpperCase().replace(/\s/g,"").replace(/\.JK$/,"");}
+function openCloseLabel(bars){const b=Array.isArray(bars)&&bars.length?bars[bars.length-1]:null;return b?"Buka Rp "+fmt(Number(b.open))+" · Tutup Rp "+fmt(Number(b.close)):"Buka — · Tutup —";}
 function addSymbols(arr){const set=new Set(state.symbols);arr.map(normalizeTicker).filter(x=>/^[A-Z0-9]{3,5}$/.test(x)).forEach(x=>set.add(x));state.symbols=[...set];$("universeCount").textContent="Universe: "+state.symbols.length+" ticker";$("sourceStatus").textContent=state.symbols.length+" ticker siap dianalisis. Sumber harga: Yahoo Finance chart endpoint (gratis, tidak resmi; ketersediaan/CORS dapat berubah).";}
 function csvFields(line){const out=[];let v="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(ch===","&&!q){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
 async function loadMasterUniverse(){
@@ -99,28 +91,7 @@ async function loadMasterUniverse(){
   return 0;
  }
 }
-let dataCedarApiKey="",artharaApiKey="";
 function toEpoch(v){if(typeof v==="number")return v>1e12?Math.floor(v/1000):v;const n=Date.parse(v);return Number.isFinite(n)?Math.floor(n/1000):NaN;}
-async function fetchArthara(ticker){
- if(!artharaApiKey)throw Error("Kunci Arthara belum dimasukkan");
- const to=new Date(),from=new Date(Date.now()-210*86400000),iso=d=>d.toISOString().slice(0,10);
- const url="https://data.arthara.id/v1/prices/daily?ticker="+encodeURIComponent(ticker)+"&from="+iso(from)+"&to="+iso(to);
- const res=await fetch(url,{headers:{"Authorization":"Bearer "+artharaApiKey,"Accept":"application/json"},cache:"no-store"});
- if(!res.ok)throw Error("Arthara HTTP "+res.status);
- const j=await res.json(),rows=j.data||[];
- const bars=rows.map(x=>({time:toEpoch(x.date||x.timestamp||x.ts),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close),volume:Number(x.volume)})).filter(x=>[x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)&&x.close>0).sort((a,b)=>a.time-b.time);
- if(bars.length<30)throw Error("Arthara: riwayat valid kurang dari 30 hari");return bars;
-}
-async function fetchDataCedar(ticker){
- if(!dataCedarApiKey)throw Error("Kunci DataCedar belum dimasukkan");
- const url="https://api.datacedar.com/v3/stocks/idx%3A"+encodeURIComponent(ticker)+"/bars?timeframe=1Day&adjustment=raw&limit=500";
- const res=await fetch(url,{headers:{"X-API-Key":dataCedarApiKey,"Accept":"application/json"},cache:"no-store"});
- if(!res.ok)throw Error("DataCedar HTTP "+res.status);
- const j=await res.json(),rows=j.data||j.bars||[];
- const bars=rows.map(x=>({time:toEpoch(x.ts_ms||x.timestamp||x.ts||x.date),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close),volume:Number(x.volume)})).filter(x=>[x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)&&x.close>0).sort((x,y)=>x.time-y.time);
- if(bars.length<30)throw Error("DataCedar: riwayat valid kurang dari 30 hari");
- return bars;
-}
 async function fetchYahoo(ticker){
  const url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(ticker+".JK")+"?range=6mo&interval=1d";
  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw Error("Yahoo HTTP "+res.status);
@@ -129,13 +100,8 @@ async function fetchYahoo(ticker){
  const bars=ts.map((time,i)=>({time,open:q.open?.[i],high:q.high?.[i],low:q.low?.[i],close:q.close?.[i],volume:q.volume?.[i]})).filter(x=>[x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)&&x.close>0);
  if(bars.length<30)throw Error("Yahoo: riwayat valid kurang dari 30 hari");return bars;
 }
-async function fetchBars(ticker){
- const errors=[];
- if(artharaApiKey){try{return {bars:await fetchArthara(ticker),source:"Arthara API (IDX EOD, Sandbox)"}}catch(e){errors.push(e.message)}}
- if(dataCedarApiKey){try{return {bars:await fetchDataCedar(ticker),source:"DataCedar API (daily)"}}catch(e){errors.push(e.message)}}
- try{return {bars:await fetchYahoo(ticker),source:"Yahoo Finance (chart endpoint)"}}catch(e){errors.push(e.message)}
- throw Error(errors.join(" · ")||"Semua sumber gagal");
-}
+// Pemilihan sumber data otomatis: feed publik tanpa konfigurasi manual.
+async function fetchBars(ticker){const bars=await fetchYahoo(ticker);return {bars,source:"Yahoo Finance · otomatis (feed publik tidak resmi)"};}
 function avg(a,n){const x=a.slice(-n);return x.length?x.reduce((s,v)=>s+v,0)/x.length:NaN}
 function ema(a,n){const k=2/(n+1);let v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
 function rsi(a,n=14){if(a.length<=n)return NaN;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}if(l===0)return 100;return 100-100/(1+(g/n)/(l/n))}
@@ -144,7 +110,7 @@ let score=Math.max(0,Math.min(100,Math.round((above20?25:0)+(trend?20:0)+(rv>=50
 const up=last.close>last.open,body=Math.abs(last.close-last.open)/Math.max(.0001,last.high-last.low),big=volRatio>=3,smart=volRatio>=1.5&&up&&change>0&&last.close>e20,dist=volRatio>=1.5&&!up&&change<0;
 return {ticker:t,name:state.nameMap[t]||t,price:last.close,change,volume:last.volume,volRatio,rsi:rv,ema20:e20,ema50:e50,score,breakout,bull,oversold,reversal,big,smart,dist,whale:big&&body>=.45,bars:b,asof:last.time};}
 function matches(r,s){return s==="all"||(s==="breakout"&&r.breakout)||(s==="bull"&&r.bull)||(s==="reversal"&&r.reversal)||(s==="oversold"&&r.oversold);}
-function renderRows(target,rows){const el=$(target);el.innerHTML="";if(!rows.length){el.innerHTML='<div class="empty">Tidak ada emiten yang memenuhi kriteria berdasarkan data yang berhasil dimuat.</div>';return;}rows.forEach(r=>{const d=document.createElement("button");d.className="stock";d.style.textAlign="left";d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';d.querySelector(".ticker").textContent=r.ticker;d.querySelector(".stock-name").textContent=r.name;d.querySelector(".stock-meta").textContent="Rp "+fmt(r.price)+" · "+pct(r.change)+" · Vol "+fmt(r.volRatio)+"× avg20 · RSI "+fmt(r.rsi);d.querySelector(".score").textContent="Skor "+r.score;d.onclick=()=>openDetail(r);el.appendChild(d);});}
+function renderRows(target,rows){const el=$(target);el.innerHTML="";if(!rows.length){el.innerHTML='<div class="empty">Tidak ada emiten yang memenuhi kriteria berdasarkan data yang berhasil dimuat.</div>';return;}rows.forEach(r=>{const d=document.createElement("button");d.className="stock";d.style.textAlign="left";d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';d.querySelector(".ticker").textContent=r.ticker;d.querySelector(".stock-name").textContent=r.name;d.querySelector(".stock-meta").textContent=openCloseLabel(r.bars)+"\nHarga terakhir Rp "+fmt(r.price)+" · "+pct(r.change)+" · Vol "+fmt(r.volRatio)+"× avg20 · RSI "+fmt(r.rsi);d.querySelector(".score").textContent="Skor "+r.score;d.onclick=()=>openDetail(r);el.appendChild(d);});}
 function renderUniverse(){
  const q=$("search").value.trim().toUpperCase();
  const matches=state.symbols.filter(t=>t.includes(q)||(state.nameMap[t]||"").toUpperCase().includes(q));
@@ -156,7 +122,7 @@ function renderUniverse(){
   d.innerHTML='<span class="ticker"></span><span><span class="stock-name"></span><br><span class="stock-meta"></span></span><span class="score"></span>';
   d.querySelector(".ticker").textContent=t;
   d.querySelector(".stock-name").textContent=state.nameMap[t]||t;
-  d.querySelector(".stock-meta").textContent=cached?"Cache analisis tersedia · buka untuk grafik / coba data terbaru":"Terdaftar di master emiten · data harga belum di-cache";
+  d.querySelector(".stock-meta").textContent=cached?openCloseLabel((cached.candles||[]).map(c=>({open:Number(c[0]),close:Number(c[3])})))+"\nCache tersedia · harga terakhir Rp "+fmt(Number(cached.price))+" · "+pct(Number(cached.change)):"Buka — · Tutup —\nData harga belum tersedia";
   d.querySelector(".score").textContent=cached?"Lihat detail":"Buka emiten";
   d.onclick=()=>openTicker(t);el.appendChild(d);
  });
@@ -249,8 +215,8 @@ function drawChart(b){
 }
 function showChartHover(event){const point=event.touches?.[0]||event,c=$("priceChart"),rect=c.getBoundingClientRect(),x=(point.clientX-rect.left)/rect.width*c.width,left=76,right=18,step=(c.width-left-right)/activeChartBars.length,i=Math.max(0,Math.min(activeChartBars.length-1,Math.floor((x-left)/step))),b=activeChartBars[i];if(!b)return;$("chartHover").textContent=new Date(b.time*1000).toLocaleDateString("id-ID")+" · O "+fmt(b.open)+" · H "+fmt(b.high)+" · L "+fmt(b.low)+" · C "+fmt(b.close)+" · Vol "+(Number.isFinite(b.volume)?fmt(b.volume):"tidak tersedia");}
 
-$("priceChart").addEventListener("mousemove",showChartHover);$("priceChart").addEventListener("touchstart",showChartHover,{passive:true});$("chartRanges").addEventListener("click",e=>{const btn=e.target.closest("button[data-range]");if(!btn)return;activeChartRange=Number(btn.dataset.range);document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x===btn));if(state.currentStock)drawChart(state.currentStock.bars);});$("saveProviderKeys").onclick=()=>{artharaApiKey=$("artharaKey").value.trim();dataCedarApiKey=$("dataCedarKey").value.trim();$("providerStatus").textContent=(artharaApiKey?"Arthara aktif · ":"")+(dataCedarApiKey?"DataCedar aktif · ":"")+(!artharaApiKey&&!dataCedarApiKey?"Tidak ada API key aktif. ":"")+"Kunci hanya berada di memori tab ini dan tidak dikirim ke repository.";};$("clearProviderKeys").onclick=()=>{artharaApiKey="";dataCedarApiKey="";$("artharaKey").value="";$("dataCedarKey").value="";$("providerStatus").textContent="Kunci API telah dihapus dari memori sesi browser.";};$("scan").onclick=scan;$("refresh").onclick=refreshCurrentPanel;$("floatRefresh").onclick=refreshCurrentPanel;
+$("priceChart").addEventListener("mousemove",showChartHover);$("priceChart").addEventListener("touchstart",showChartHover,{passive:true});$("chartRanges").addEventListener("click",e=>{const btn=e.target.closest("button[data-range]");if(!btn)return;activeChartRange=Number(btn.dataset.range);document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x===btn));if(state.currentStock)drawChart(state.currentStock.bars);});$("scan").onclick=scan;$("refresh").onclick=refreshCurrentPanel;$("floatRefresh").onclick=refreshCurrentPanel;
 document.querySelectorAll("[data-refresh]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();refreshPanel(b.dataset.refresh);}));$("search").oninput=()=>{state.universeLimit=100;render();};$("signal").onchange=render;$("sort").onchange=render;document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>openCategory(b.dataset.view));$("categoryBack").onclick=showHome;$("detailBack").onclick=()=>{if(state.previous==="category")setView("category");else showHome();};$("floatBack").onclick=()=>{if(state.view==="detail")$("detailBack").click();else if(state.view==="category")showHome();else window.scrollTo({top:0,behavior:"smooth"});};$("floatSearch").onclick=()=>{showHome();$("search").focus();window.scrollTo({top:$("search").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});};
 window.addEventListener("load",()=>{loadMasterUniverse();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});});
-let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});$("installApp").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else alert("Untuk memasang di Android: buka menu Chrome (⋮), lalu pilih Tambahkan ke layar utama atau Instal aplikasi.");};
+
 </script></body></html>
