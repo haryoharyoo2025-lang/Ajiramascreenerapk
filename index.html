@@ -33,7 +33,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <button class="radar" data-view="smart"><strong>🧠 SMART MONEY</strong><span>Indikasi akumulasi berbasis harga-volume</span><span class="count" id="count-smart">Menunggu data</span><span class="open">Buka semua emiten →</span></button>
 <button class="radar" data-view="dist"><strong>🚨 DISTRIBUSI</strong><span>Tekanan jual berbasis harga-volume</span><span class="count" id="count-dist">Menunggu data</span><span class="open">Buka semua emiten →</span></button>
 </div>
-<div class="panel" style="margin-top:15px"><h2>Daftar emiten BEI</h2><p>Masukkan ticker atau impor daftar ticker BEI berbentuk CSV (kolom pertama berisi kode saham). Daftar lengkap tidak diisi dengan kode tebakan.</p><div class="actions"><label><input type="file" id="csvFile" accept=".csv,text/csv" hidden><button onclick="document.getElementById('csvFile').click()">＋ Impor daftar emiten CSV</button></label><button id="loadDefaults">Muat contoh ticker</button></div><div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px"><input id="dataCedarKey" type="password" autocomplete="off" placeholder="Kunci API DataCedar gratis (opsional)" style="min-width:0;border:1px solid var(--line);border-radius:12px;background:#07182a;color:var(--text);padding:12px"><button id="saveDataCedarKey">Gunakan kunci</button></div><div class="sub">Kunci hanya disimpan selama sesi browser ini. Jika tidak diisi, sistem mencoba Yahoo Finance.</div><div class="status" id="sourceStatus">Belum ada daftar emiten. Tambahkan ticker atau impor CSV untuk memulai analisis.</div></div>
+<div class="panel" style="margin-top:15px"><h2>Daftar emiten BEI</h2><p>Masukkan ticker atau impor daftar ticker BEI berbentuk CSV (kolom pertama berisi kode saham). Daftar lengkap tidak diisi dengan kode tebakan.</p><div class="actions"><label><input type="file" id="csvFile" accept=".csv,text/csv" hidden><button onclick="document.getElementById('csvFile').click()">＋ Impor daftar emiten CSV</button></label><button id="loadDefaults">Muat contoh ticker</button></div><div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px"><input id="artharaKey" type="password" autocomplete="off" placeholder="Kunci Arthara Sandbox (opsional, 100 request gratis)" style="min-width:0;border:1px solid var(--line);border-radius:12px;background:#07182a;color:var(--text);padding:12px"><button id="saveArtharaKey">Pakai Arthara</button></div><div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input id="dataCedarKey" type="password" autocomplete="off" placeholder="Kunci DataCedar gratis (opsional)" style="min-width:0;border:1px solid var(--line);border-radius:12px;background:#07182a;color:var(--text);padding:12px"><button id="saveDataCedarKey">Pakai DataCedar</button></div><div class="sub">Kunci hanya disimpan di memori sesi browser, tidak ditulis ke GitHub. Urutan otomatis: Arthara (jika kunci ada) → DataCedar (jika kunci ada) → Yahoo Finance. Sumber lain hanya dipakai jika lolos validasi.</div><div class="status" id="sourceStatus">Belum ada daftar emiten. Tambahkan ticker atau impor CSV untuk memulai analisis.</div></div>
 <div class="toolbar"><input class="wide" id="search" placeholder="Cari ticker / nama emiten (contoh BBCA.JK)"><select id="signal"><option value="all">Semua sinyal</option><option value="breakout">High Volume Breakout</option><option value="bull">Rebound Bullish</option><option value="reversal">Reversal</option><option value="oversold">RSI Oversold</option></select><select id="sort"><option value="score">Urutkan: skor teknikal</option><option value="volume">Volume tertinggi</option><option value="change">Perubahan harga</option><option value="ticker">Ticker A-Z</option></select><button id="scan" class="primary">Analisis daftar</button></div>
 <div class="panel"><h2 id="listTitle">Hasil Screener</h2><div class="sub" id="listDesc">Belum ada data hasil analisis.</div><div class="rows" id="stockRows"><div class="empty">Impor daftar ticker lalu tekan Analisis daftar.</div></div></div>
 </section>
@@ -54,15 +54,27 @@ function normalizeTicker(s){return String(s||"").trim().toUpperCase().replace(/\
 function addSymbols(arr){const set=new Set(state.symbols);arr.map(normalizeTicker).filter(x=>/^[A-Z0-9]{3,5}$/.test(x)).forEach(x=>set.add(x));state.symbols=[...set];$("universeCount").textContent="Universe: "+state.symbols.length+" ticker";$("sourceStatus").textContent=state.symbols.length+" ticker siap dianalisis. Sumber harga: Yahoo Finance chart endpoint (gratis, tidak resmi; ketersediaan/CORS dapat berubah).";}
 $("csvFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.split(/\r?\n/).filter(x=>x.trim());const first=(lines[0]||"").split(/[;,]/)[0].trim().toLowerCase();const start=/^(ticker|symbol|kode|kode saham|emiten)$/.test(first)?1:0;const rows=lines.slice(start).map(x=>x.split(/[;,]/)[0]);addSymbols(rows);e.target.value="";});
 $("loadDefaults").onclick=()=>addSymbols(["BBCA","BBRI","BMRI","BBNI","TLKM","ASII","ICBP","INDF","ANTM","MDKA","ADRO","PTBA","UNTR","AMRT","GOTO","BRPT","PGAS","CPIN","KLBF","JSMR"]);
-let dataCedarApiKey="";
-$("saveDataCedarKey").onclick=()=>{dataCedarApiKey=$("dataCedarKey").value.trim();$("sourceStatus").textContent=dataCedarApiKey?"Kunci DataCedar aktif untuk sesi ini.":"Kunci DataCedar dikosongkan.";};
+let dataCedarApiKey="",artharaApiKey="";
+$("saveArtharaKey").onclick=()=>{artharaApiKey=$("artharaKey").value.trim();$("sourceStatus").textContent=artharaApiKey?"Arthara aktif sebagai sumber prioritas. Kuota Sandbox terbatas; gunakan seperlunya.":"Kunci Arthara dikosongkan.";};
+$("saveDataCedarKey").onclick=()=>{dataCedarApiKey=$("dataCedarKey").value.trim();$("sourceStatus").textContent=dataCedarApiKey?"DataCedar aktif sebagai sumber cadangan setelah Arthara.":"Kunci DataCedar dikosongkan.";};
+function toEpoch(v){if(typeof v==="number")return v>1e12?Math.floor(v/1000):v;const n=Date.parse(v);return Number.isFinite(n)?Math.floor(n/1000):NaN;}
+async function fetchArthara(ticker){
+ if(!artharaApiKey)throw Error("Kunci Arthara belum dimasukkan");
+ const to=new Date(),from=new Date(Date.now()-210*86400000),iso=d=>d.toISOString().slice(0,10);
+ const url="https://data.arthara.id/v1/prices/daily?ticker="+encodeURIComponent(ticker)+"&from="+iso(from)+"&to="+iso(to);
+ const res=await fetch(url,{headers:{"Authorization":"Bearer "+artharaApiKey,"Accept":"application/json"},cache:"no-store"});
+ if(!res.ok)throw Error("Arthara HTTP "+res.status);
+ const j=await res.json(),rows=j.data||[];
+ const bars=rows.map(x=>({time:toEpoch(x.date||x.timestamp||x.ts),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close),volume:Number(x.volume)})).filter(x=>[x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)&&x.close>0).sort((a,b)=>a.time-b.time);
+ if(bars.length<30)throw Error("Arthara: riwayat valid kurang dari 30 hari");return bars;
+}
 async function fetchDataCedar(ticker){
  if(!dataCedarApiKey)throw Error("Kunci DataCedar belum dimasukkan");
  const url="https://api.datacedar.com/v3/stocks/idx%3A"+encodeURIComponent(ticker)+"/bars?timeframe=1Day&adjustment=raw&limit=500";
  const res=await fetch(url,{headers:{"X-API-Key":dataCedarApiKey,"Accept":"application/json"},cache:"no-store"});
  if(!res.ok)throw Error("DataCedar HTTP "+res.status);
  const j=await res.json(),rows=j.data||j.bars||[];
- const bars=rows.map(x=>({time:Number(x.ts_ms||x.timestamp||x.ts)/1000,open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close),volume:Number(x.volume)})).filter(x=>[x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)&&x.close>0).sort((x,y)=>x.time-y.time);
+ const bars=rows.map(x=>({time:toEpoch(x.ts_ms||x.timestamp||x.ts||x.date),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close),volume:Number(x.volume)})).filter(x=>[x.time,x.open,x.high,x.low,x.close,x.volume].every(Number.isFinite)&&x.close>0).sort((x,y)=>x.time-y.time);
  if(bars.length<30)throw Error("DataCedar: riwayat valid kurang dari 30 hari");
  return bars;
 }
@@ -76,7 +88,8 @@ async function fetchYahoo(ticker){
 }
 async function fetchBars(ticker){
  const errors=[];
- if(dataCedarApiKey){try{return {bars:await fetchDataCedar(ticker),source:"DataCedar (API gratis, daily)"}}catch(e){errors.push(e.message)}}
+ if(artharaApiKey){try{return {bars:await fetchArthara(ticker),source:"Arthara API (IDX EOD, Sandbox)"}}catch(e){errors.push(e.message)}}
+ if(dataCedarApiKey){try{return {bars:await fetchDataCedar(ticker),source:"DataCedar API (daily)"}}catch(e){errors.push(e.message)}}
  try{return {bars:await fetchYahoo(ticker),source:"Yahoo Finance (chart endpoint)"}}catch(e){errors.push(e.message)}
  throw Error(errors.join(" · ")||"Semua sumber gagal");
 }
