@@ -129,14 +129,24 @@ function ema(a,n){const k=2/(n+1);let v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k
 function rsi(a,n=14){if(a.length<=n)return NaN;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}if(l===0)return 100;return 100-100/(1+(g/n)/(l/n))}
 function emaSeries(a,n){if(!a.length)return [];const k=2/(n+1),out=[a[0]];for(let i=1;i<a.length;i++)out.push(a[i]*k+out[i-1]*(1-k));return out;}
 function rsiSeries(a,n=14){return a.map((_,i)=>i<n?NaN:rsi(a.slice(0,i+1),n));}
+function marketISODate(time){
+ if(!Number.isFinite(Number(time)))return "";
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(Number(time)*1000));
+ const get=k=>parts.find(p=>p.type===k)?.value||"";
+ return get("year")+"-"+get("month")+"-"+get("day");
+}
 function technicalSignals(bars){
- const c=bars.map(x=>Number(x.close)).filter(Number.isFinite);
- if(c.length<35)return {ma20Breakout:false,rsiGoldenCross:false,macdGoldenCross:false,ma20:NaN,rsiSignal:NaN,macd:NaN,macdSignal:NaN,macdHist:NaN};
+ const valid=bars.filter(x=>Number.isFinite(Number(x.close))&&Number.isFinite(Number(x.time))).slice().sort((a,b)=>a.time-b.time);
+ const c=valid.map(x=>Number(x.close));
+ if(c.length<35)return {ma20Breakout:false,rsiGoldenCross:false,macdGoldenCross:false,ma20:NaN,rsiSignal:NaN,macd:NaN,macdSignal:NaN,macdHist:NaN,breakoutDate:"",breakoutToday:false};
  const ma20=c.map((_,i)=>i<19?NaN:avg(c.slice(i-19,i+1),20));
  const rsiVals=rsiSeries(c,14),rsiAvg=rsiVals.map((_,i)=>i<22?NaN:avg(rsiVals.slice(i-8,i+1),9));
  const e12=emaSeries(c,12),e26=emaSeries(c,26),macdVals=c.map((_,i)=>e12[i]-e26[i]),sigVals=emaSeries(macdVals,9);
- const n=c.length,prev=n-2,last=n-1;
- return {ma20:ma20[last],ma20Breakout:Number.isFinite(ma20[prev])&&c[prev]<=ma20[prev]&&c[last]>ma20[last],ma20BreakoutPrev:c[prev]<=ma20[prev],rsi:rsiVals[last],rsiSignal:rsiAvg[last],rsiGoldenCross:Number.isFinite(rsiAvg[prev])&&Number.isFinite(rsiAvg[last])&&rsiVals[prev]<=rsiAvg[prev]&&rsiVals[last]>rsiAvg[last],macd:macdVals[last],macdSignal:sigVals[last],macdHist:macdVals[last]-sigVals[last],macdGoldenCross:macdVals[prev]<=sigVals[prev]&&macdVals[last]>sigVals[last]};
+ const n=c.length,prev=n-2,last=n-1,breakoutDate=marketISODate(valid[last].time);
+ const today=marketISODate(Date.now()/1000);
+ const crossedUp=Number.isFinite(ma20[prev])&&c[prev]<=ma20[prev]&&c[last]>ma20[last];
+ const breakoutToday=breakoutDate===today;
+ return {ma20:ma20[last],ma20Breakout:crossedUp&&breakoutToday,ma20BreakoutPrev:c[prev]<=ma20[prev],breakoutDate,breakoutToday,rsi:rsiVals[last],rsiSignal:rsiAvg[last],rsiGoldenCross:Number.isFinite(rsiAvg[prev])&&Number.isFinite(rsiAvg[last])&&rsiVals[prev]<=rsiAvg[prev]&&rsiVals[last]>rsiAvg[last],macd:macdVals[last],macdSignal:sigVals[last],macdHist:macdVals[last]-sigVals[last],macdGoldenCross:macdVals[prev]<=sigVals[prev]&&macdVals[last]>sigVals[last]};
 }
 function analyze(t,b){
  const c=b.map(x=>x.close),last=b[b.length-1],prev=b[b.length-2];
