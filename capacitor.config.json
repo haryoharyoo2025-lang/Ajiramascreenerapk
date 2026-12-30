@@ -1,7 +1,7 @@
 {
   "appId": "id.ajirama.screener",
   "appName": "Ajirama Screener",
-  "webDir": ".",
+  "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
     "backgroundColor": "#071323"
