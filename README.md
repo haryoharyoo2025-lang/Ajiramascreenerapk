@@ -59,3 +59,12 @@ Jika sumber berprioritas gagal atau tidak memberikan setidaknya 30 candle OHLCV 
 3. Tambahkan cache dan pembatasan request agar kuota tidak cepat habis.
 4. Integrasikan broker summary, foreign flow dan fundamental hanya jika kuota serta lisensi provider mengizinkan.
 5. Uji indikator terhadap data historis dan penanganan corporate action.
+
+
+## Memperbarui daftar emiten dari BEI di HP
+- Buka halaman resmi [Daftar Saham BEI](https://block.idx.id/id/data-pasar/data-saham/daftar-saham/) lalu unduh daftar emiten.
+- Jika hasil unduhan berupa Excel, buka di aplikasi spreadsheet dan simpan/ekspor sebagai CSV dengan header kolom kode (misalnya `Kode` atau `Code`) dan nama perusahaan (misalnya `Nama Perusahaan` atau `Name`).
+- Di Ajirama, tekan **Impor daftar BEI (CSV)** lalu pilih file CSV tersebut.
+- Daftar akan digabungkan dengan master bawaan dan disimpan di penyimpanan browser pada HP yang sama. Untuk perangkat/browser lain, impor perlu diulang.
+- Impor hanya memperbarui direktori kode/nama. Ini tidak mengunduh data harga, volume, laporan keuangan, atau broker summary untuk semua emiten.
+- Jangan menganggap jumlah kode impor sebagai bukti seluruhnya aktif. Periksa status pencatatan di sumber resmi BEI.
