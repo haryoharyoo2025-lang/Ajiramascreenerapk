@@ -48,7 +48,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <button class="radar" data-view="macd-gc"><strong>🟡 GOLDEN CROSS MACD</strong><span>MACD memotong naik garis signal</span><span class="count" id="count-macd-gc">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="macd-gc">↻ Perbarui panel</span></button>
 </div>
 <div class="status" id="sourceStatus">Master ticker lokal dimuat otomatis. Untuk memeriksa perubahan emiten terbaru, lihat direktori resmi BEI: <a href="https://idx.co.id/en/listed-companies/company-profiles/" target="_blank" rel="noopener" style="color:var(--blue)">Daftar Perusahaan Tercatat BEI ↗</a>. Data harga tetap bergantung pada sumber historis yang tersedia.</div>
-<div class="section-heading"><h2>Filter & pencarian</h2><span class="section-note">Atur kriteria analisis</span></div><div class="toolbar"><input class="wide" id="search" placeholder="Cari ticker / nama emiten (contoh BBCA.JK)"><select id="signal"><option value="all">Semua sinyal</option><option value="breakout">High Volume Breakout</option><option value="bull">Rebound Bullish</option><option value="reversal">Reversal</option><option value="oversold">RSI Oversold</option></select><select id="sort"><option value="score">Urutkan: skor teknikal</option><option value="volume">Volume tertinggi</option><option value="change">Perubahan harga</option><option value="ticker">Ticker A-Z</option></select><button id="scan" class="primary">Analisis daftar</button></div>
+<div class="section-heading"><h2>Filter & pencarian</h2><span class="section-note">Atur kriteria analisis</span></div><div class="toolbar"><input class="wide" id="search" placeholder="Cari ticker / nama emiten (contoh BBCA.JK)"><select id="signal"><option value="all">Semua sinyal</option><option value="breakout">High Volume Breakout</option><option value="bull">Rebound Bullish</option><option value="reversal">Reversal</option><option value="oversold">RSI Oversold</option></select><select id="sort"><option value="score">Urutkan: skor teknikal</option><option value="volume">Volume tertinggi</option><option value="change">Perubahan harga</option><option value="ticker">Ticker A-Z</option></select><button id="scan" class="primary">Analisis daftar</button><button id="importMaster" type="button">＋ Impor daftar BEI (CSV)</button><input id="masterFile" type="file" accept=".csv,text/csv" hidden></div>
 <div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2 id="listTitle">Hasil Screener</h2><div class="section-note">Daftar emiten sesuai filter aktif</div></div><span class="chip" id="resultBadge">Belum dipindai</span></div><div class="sub" id="listDesc">Belum ada data hasil analisis.</div><div class="rows" id="stockRows"><div class="empty">Impor daftar ticker lalu tekan Analisis daftar.</div></div></div>
 </section>
 <section id="category" class="hidden"><div class="panel"><div class="detail-top"><div><h1 id="categoryTitle">Radar</h1><p id="categoryDesc"></p></div><button id="categoryBack">← Kembali</button></div><div class="status">Daftar di bawah berasal dari hasil analisis yang berhasil dihitung. Tidak ada hasil contoh yang ditambahkan.</div><div class="rows" id="categoryRows"></div></div></section>
@@ -85,6 +85,30 @@ function normalizeTicker(s){return String(s||"").trim().toUpperCase().replace(/\
 function openCloseLabel(bars){const b=Array.isArray(bars)&&bars.length?bars[bars.length-1]:null;return b?"Buka Rp "+fmt(Number(b.open))+" · Tutup Rp "+fmt(Number(b.close)):"Buka — · Tutup —";}
 function addSymbols(arr){const set=new Set(state.symbols);arr.map(normalizeTicker).filter(x=>/^[A-Z0-9]{3,5}$/.test(x)).forEach(x=>set.add(x));state.symbols=[...set];$("universeCount").textContent="Universe: "+state.symbols.length+" ticker";$("sourceStatus").textContent=state.symbols.length+" ticker siap dianalisis. Sumber harga: Yahoo Finance chart endpoint (gratis, tidak resmi; ketersediaan/CORS dapat berubah).";}
 function csvFields(line){const out=[];let v="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(ch===","&&!q){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
+function parseMasterCsv(csv){
+ const lines=String(csv||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/).filter(x=>x.trim());
+ if(lines.length<2)throw Error("CSV kosong atau hanya berisi header");
+ const head=csvFields(lines.shift()).map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,""));
+ const codeCol=head.findIndex(x=>["code","kode","kodeemiten","kodesaham","ticker","stockcode"].includes(x));
+ const nameCol=head.findIndex(x=>["name","nama","namaperusahaan","company","companyname"].includes(x));
+ if(codeCol<0)throw Error("Kolom kode saham tidak ditemukan. Gunakan header code atau kode saham.");
+ const rows=[];const seen=new Set();
+ for(const line of lines){const row=csvFields(line),ticker=normalizeTicker(row[codeCol]);if(!/^[A-Z0-9]{3,5}$/.test(ticker)||seen.has(ticker))continue;seen.add(ticker);rows.push({ticker,name:(row[nameCol]||ticker).trim()});}
+ if(rows.length<100)throw Error("Hanya "+rows.length+" kode valid ditemukan. File tidak diterapkan agar master tidak tertimpa file yang salah.");
+ return rows;
+}
+function mergeImportedMaster(csv){
+ const rows=parseMasterCsv(csv);const before=state.symbols.length;
+ rows.forEach(x=>{if(!state.nameMap[x.ticker])state.symbols.push(x.ticker);state.nameMap[x.ticker]=x.name||state.nameMap[x.ticker]||x.ticker;});
+ state.symbols=[...new Set(state.symbols)].sort();
+ localStorage.setItem("ajirama-imported-master-csv",csv);
+ state.universeLimit=100;state.results=[];
+ $("universeCount").textContent="Universe: "+state.symbols.length+" emiten";
+ $("updatedAt").textContent="Master tambahan: "+rows.length+" kode";
+ $("sourceStatus").textContent="Daftar CSV berhasil digabungkan: "+rows.length+" kode valid; master sekarang "+state.symbols.length+" emiten (sebelumnya "+before+"). Daftar tersimpan di browser HP ini. Harga tetap diambil terpisah dan tidak otomatis tersedia untuk semua kode.";
+ render();scan();
+}
+
 async function loadMasterUniverse(){
  try{
   const files=Array.from({length:7},(_,i)=>"./data/screener-cache-"+(i+1)+".json");
@@ -111,6 +135,7 @@ async function loadMasterUniverse(){
     if(!state.nameMap[t]){state.nameMap[t]=d.name||t;state.symbols.push(t);}
    }
   }
+  try{const imported=localStorage.getItem("ajirama-imported-master-csv");if(imported){const importedRows=parseMasterCsv(imported);importedRows.forEach(x=>{if(!state.nameMap[x.ticker])state.symbols.push(x.ticker);state.nameMap[x.ticker]=x.name||state.nameMap[x.ticker]||x.ticker;});state.symbols=[...new Set(state.symbols)].sort();}}catch(importErr){console.warn("Master tambahan diabaikan:",importErr.message);}
   state.cacheUpdated=packs.map(p=>p.updated).filter(Boolean)[0]||"tanggal tidak diketahui";
   state.results=[];state.universeLimit=100;
   $("universeCount").textContent="Universe: "+state.symbols.length+" emiten";
@@ -351,6 +376,8 @@ function drawChart(b){
 }
 function showChartHover(event){const point=event.touches?.[0]||event,c=$("priceChart"),rect=c.getBoundingClientRect(),x=(point.clientX-rect.left)/rect.width*c.width,left=76,right=18,step=(c.width-left-right)/activeChartBars.length,i=Math.max(0,Math.min(activeChartBars.length-1,Math.floor((x-left)/step))),b=activeChartBars[i];if(!b)return;$("chartHover").textContent=new Date(b.time*1000).toLocaleDateString("id-ID")+" · O "+fmt(b.open)+" · H "+fmt(b.high)+" · L "+fmt(b.low)+" · C "+fmt(b.close)+" · Vol "+(Number.isFinite(b.volume)?fmt(b.volume):"tidak tersedia");}
 
+$("importMaster").onclick=()=>$("masterFile").click();
+$("masterFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const csv=await file.text();mergeImportedMaster(csv);}catch(err){$("sourceStatus").textContent="Impor daftar gagal: "+err.message;}finally{e.target.value="";}});
 $("priceChart").addEventListener("mousemove",showChartHover);$("priceChart").addEventListener("touchstart",showChartHover,{passive:true});$("chartRanges").addEventListener("click",e=>{const btn=e.target.closest("button[data-range]");if(!btn)return;activeChartRange=Number(btn.dataset.range);document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x===btn));if(state.currentStock)drawChart(state.currentStock.bars);});$("scan").onclick=scan;$("refresh").onclick=refreshCurrentPanel;$("floatRefresh").onclick=refreshCurrentPanel;
 document.querySelectorAll("[data-refresh]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();refreshPanel(b.dataset.refresh);}));$("search").oninput=()=>{state.universeLimit=100;render();};$("signal").onchange=render;$("sort").onchange=render;document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>openCategory(b.dataset.view));$("categoryBack").onclick=showHome;$("detailBack").onclick=()=>{if(state.previous==="category")setView("category");else showHome();};$("floatBack").onclick=()=>{if(state.view==="detail")$("detailBack").click();else if(state.view==="category")showHome();else window.scrollTo({top:0,behavior:"smooth"});};$("floatSearch").onclick=()=>{showHome();$("search").focus();window.scrollTo({top:$("search").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});};
 window.addEventListener("load",()=>{loadMasterUniverse();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});});
