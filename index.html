@@ -86,7 +86,7 @@ function openCloseLabel(bars){const b=Array.isArray(bars)&&bars.length?bars[bars
 function addSymbols(arr){const set=new Set(state.symbols);arr.map(normalizeTicker).filter(x=>/^[A-Z0-9]{3,5}$/.test(x)).forEach(x=>set.add(x));state.symbols=[...set];$("universeCount").textContent="Universe: "+state.symbols.length+" ticker";$("sourceStatus").textContent=state.symbols.length+" ticker siap dianalisis. Sumber harga: Yahoo Finance chart endpoint (gratis, tidak resmi; ketersediaan/CORS dapat berubah).";}
 function csvFields(line){const out=[];let v="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++;}else q=!q;}else if(ch===","&&!q){out.push(v);v="";}else v+=ch;}out.push(v);return out;}
 function parseMasterCsv(csv){
- const lines=String(csv||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/).filter(x=>x.trim());
+ const lines=String(csv||"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
  if(lines.length<2)throw Error("CSV kosong atau hanya berisi header");
  const head=csvFields(lines.shift()).map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]/g,""));
  const codeCol=head.findIndex(x=>["code","kode","kodeemiten","kodesaham","ticker","stockcode"].includes(x));
