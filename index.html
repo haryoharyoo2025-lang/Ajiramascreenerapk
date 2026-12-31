@@ -86,18 +86,32 @@ button{overflow-wrap:anywhere}
  .float{left:8px;right:8px;gap:5px;padding:6px}
  .float button{font-size:11px;padding:10px 5px}
 }
+/* Grouped indicator panels */
+.indicator-panel{background:linear-gradient(145deg,rgba(19,31,48,.96),rgba(12,22,36,.96));border:1px solid rgba(120,160,196,.22);border-radius:20px;padding:clamp(14px,2.4vw,22px);margin:18px 0;box-shadow:0 12px 30px rgba(0,0,0,.16);min-width:0}
+.indicator-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid rgba(150,180,210,.16)}
+.indicator-panel-head h2{margin:3px 0 5px;font-size:clamp(17px,2vw,21px);line-height:1.25}
+.indicator-panel-head p{margin:0;color:var(--muted,#9fb1c5);font-size:12px;line-height:1.5}
+.indicator-panel .eyebrow{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#79baff}
+.indicator-panel .panel-tag{flex:0 0 auto;border:1px solid rgba(120,170,220,.25);background:rgba(65,125,180,.12);border-radius:999px;padding:6px 10px;font-size:11px;color:#b9d8f4;white-space:nowrap}
+.indicator-panel .grid{margin:0}
+.indicator-panel .radar{height:100%;min-width:0}
+.indicator-panel .status{margin-top:12px}
+@media(max-width:560px){.indicator-panel{padding:12px;margin:12px 0;border-radius:15px}.indicator-panel-head{margin-bottom:10px;padding-bottom:10px}.indicator-panel .grid{grid-template-columns:minmax(0,1fr);gap:8px}.indicator-panel .radar{min-height:0}.indicator-panel-head .panel-tag{font-size:10px;padding:5px 8px}}
 </style></head>
 <body>
 <header><div class="brand">AJIRAMA SCREENER<small>BEI · DATA HARGA · VOLUME · FLOW PROXY</small></div><div class="actions"><button id="refresh">↻ Perbarui</button></div></header>
 <main>
 <section id="home">
 <div class="hero hero-layout"><div class="hero-copy"><h1>Market Screener</h1><p>Temukan saham berdasarkan momentum, tren, volume, dan struktur harga. Hasil hanya ditampilkan jika data historis berhasil dimuat.</p><div class="metrics"><span class="chip" id="universeCount">Universe: belum dimuat</span><span class="chip" id="updatedAt">Data: belum tersedia</span></div><div class="status warn">Catatan akurasi: indikator dihitung dari OHLCV yang berhasil diambil. Big Money, Smart Money, Radar Paus, dan Distribusi adalah estimasi aktivitas harga-volume, bukan data broker summary atau transaksi institusi.</div></div><img class="hero-photo" src="assets/dashboard-photo.webp" alt="Foto dekoratif pada dasbor Ajirama Screener" loading="eager"></div>
-<div class="section-heading"><h2>Radar & aktivitas pasar</h2><span class="section-note">Pilih panel untuk melihat emiten</span></div><div class="grid" id="radarCards">
+<section class="indicator-panel">
+<div class="indicator-panel-head"><div><span class="eyebrow">KELOMPOK 01</span><h2>Radar & aktivitas pasar</h2><p>Indikator aliran dana dan aktivitas volume dalam satu kelompok.</p></div><span class="panel-tag">3 indikator</span></div>
+<div class="grid" id="radarCards">
 <button class="radar" data-view="whale"><strong>🐋 RADAR IKAN PAUS</strong><span>Lonjakan volume & pergerakan harga</span><span class="count" id="count-whale">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="whale">↻ Perbarui panel</span></button>
 <button class="radar" data-view="smart"><strong>🧠 SMART MONEY</strong><span>Akumulasi: volume, CMF, CLV & OBV</span><span class="count" id="count-smart">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="smart">↻ Perbarui panel</span></button>
 <button class="radar" data-view="dist"><strong>🚨 DISTRIBUSI</strong><span>Distribusi: volume, CMF, CLV & OBV</span><span class="count" id="count-dist">Menunggu data</span><span class="open">Buka semua emiten →</span><span class="panel-refresh" data-refresh="dist">↻ Perbarui panel</span></button>
-</div>
-<div class="section-heading"><h2>Screener Teknikal Momentum</h2><span class="section-note">Penyaringan multi-indikator berbasis candle</span></div>
+</div></section>
+<section class="indicator-panel">
+<div class="indicator-panel-head"><div><span class="eyebrow">KELOMPOK 02</span><h2>Screener Teknikal Momentum</h2><p>Kelompok sinyal momentum untuk mendeteksi perubahan kekuatan harga.</p></div><span class="panel-tag">5 indikator</span></div>
 <div class="grid" id="momentumRadarCards">
 <button class="radar" data-view="mom-ma"><strong>📈 BREAKOUT MA10 & MA20</strong><span>Harga penutupan baru menembus ke atas kedua rata-rata bergerak.</span><span class="count" id="count-mom-ma">Menunggu data</span><span class="open">Lihat emiten →</span></button>
 <button class="radar" data-view="mom-cmf"><strong>💧 CMF NAIK 3 HARI</strong><span>CMF(20) meningkat tiga penutupan berturut-turut dan nilai terakhir positif.</span><span class="count" id="count-mom-cmf">Menunggu data</span><span class="open">Lihat emiten →</span></button>
@@ -106,12 +120,14 @@ button{overflow-wrap:anywhere}
 <button class="radar" data-view="mom-all"><strong>🚀 MOMENTUM LENGKAP</strong><span>Gabungan breakout MA, CMF naik, RSI golden cross, dan RSI intraday menguat.</span><span class="count" id="count-mom-all">Menunggu data</span><span class="open">Lihat emiten →</span></button>
 </div>
 <div class="status warn">Catatan data: RSI intraday hanya dapat dinilai jika feed menyediakan candle intraday. Feed harian/cache yang tersedia saat ini tidak cukup untuk membuktikan kenaikan RSI intraday; kategori ini dan Momentum Lengkap tidak akan menampilkan sinyal palsu.</div>
-<div class="section-heading"><h2>Screener Teknikal</h2><span class="section-note">Sinyal teknikal terdeteksi dari candle historis</span></div>
+</section>
+<section class="indicator-panel">
+<div class="indicator-panel-head"><div><span class="eyebrow">KELOMPOK 03</span><h2>Screener Teknikal</h2><p>Indikator tren dan konfirmasi arah pergerakan harga.</p></div><span class="panel-tag">3 indikator</span></div>
 <div class="grid" id="technicalRadarCards">
 <button class="radar" data-view="ma20"><strong>📈 BREAKOUT MA20</strong><span>Harga menembus MA20 dari bawah ke atas</span><span class="count" id="count-ma20">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="ma20">↻ Perbarui panel</span></button>
 <button class="radar" data-view="rsi-gc"><strong>🟢 GOLDEN CROSS RSI</strong><span>RSI memotong naik garis rata-rata RSI 9</span><span class="count" id="count-rsi-gc">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="rsi-gc">↻ Perbarui panel</span></button>
 <button class="radar" data-view="macd-gc"><strong>🟡 GOLDEN CROSS MACD</strong><span>MACD memotong naik garis signal</span><span class="count" id="count-macd-gc">Menunggu data</span><span class="open">Buka emiten →</span><span class="panel-refresh" data-refresh="macd-gc">↻ Perbarui panel</span></button>
-</div>
+</div></section>
 <div class="status" id="sourceStatus">Master ticker lokal dimuat otomatis. Untuk memeriksa perubahan emiten terbaru, lihat direktori resmi BEI: <a href="https://idx.co.id/en/listed-companies/company-profiles/" target="_blank" rel="noopener" style="color:var(--blue)">Daftar Perusahaan Tercatat BEI ↗</a>. Data harga tetap bergantung pada sumber historis yang tersedia.</div>
 <div class="section-heading"><h2>Filter & pencarian</h2><span class="section-note">Atur kriteria analisis</span></div><div class="toolbar"><input class="wide" id="search" placeholder="Cari ticker / nama emiten (contoh BBCA.JK)"><select id="signal"><option value="all">Semua sinyal</option><option value="breakout">High Volume Breakout</option><option value="bull">Rebound Bullish</option><option value="reversal">Reversal</option><option value="oversold">RSI Oversold</option></select><select id="sort"><option value="score">Urutkan: skor teknikal</option><option value="volume">Volume tertinggi</option><option value="change">Perubahan harga</option><option value="ticker">Ticker A-Z</option></select><button id="scan" class="primary">Analisis daftar</button><button id="importMaster" type="button">＋ Impor daftar BEI (CSV)</button><input id="masterFile" type="file" accept=".csv,text/csv" hidden></div>
 <div class="panel" style="margin-top:14px"><div class="panel-head"><div><h2 id="listTitle">Hasil Screener</h2><div class="section-note">Daftar emiten sesuai filter aktif</div></div><span class="chip" id="resultBadge">Belum dipindai</span></div><div class="sub" id="listDesc">Belum ada data hasil analisis.</div><div class="rows" id="stockRows"><div class="empty">Impor daftar ticker lalu tekan Analisis daftar.</div></div></div>
