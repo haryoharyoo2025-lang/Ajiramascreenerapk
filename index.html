@@ -21,6 +21,71 @@ h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}p{color:var(--
 .float{position:fixed;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:flex;justify-content:center;gap:8px;padding:8px;background:#071323eF;border:1px solid #24445f;border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 5px 22px #0008}.float button{flex:1;max-width:190px;border-radius:13px;box-shadow:none;padding:11px 9px;background:#075b83;border:1px solid #4ac8fa;font-size:13px}.float button:last-child{background:#16334b;border-color:#31516c}.float button:disabled{opacity:.55}.radar .panel-refresh{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:4px;padding:6px 10px;border:1px solid #3a718f;border-radius:9px;background:#123b57;color:#bceaff;font-size:12px;font-weight:750}.radar .open{margin-top:0}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.toolbar{grid-template-columns:2fr 1fr 1fr 1fr}.toolbar .wide{grid-column:auto}.hero{padding:23px}.hero-layout{grid-template-columns:minmax(0,1fr) 150px}.hero-photo{width:150px;height:190px}}@media(max-width:420px){.stock{grid-template-columns:48px minmax(0,1fr) auto auto;gap:6px}.flow-score{min-width:58px;padding:5px 4px;font-size:9px}.flow-score strong{font-size:12px}.score{font-size:11px}.hero-layout{grid-template-columns:minmax(0,1fr) 92px;gap:9px;padding:13px}.hero-photo{width:92px;height:138px}.hero-layout h1{font-size:21px}.hero-layout p{font-size:13px}.hero-layout .metrics{gap:5px}.hero-layout .chip{font-size:10px;padding:5px 7px}}
+
+/* Layout refinement: stable responsive spacing on phones and desktop */
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+main{width:100%;max-width:1180px;padding:clamp(12px,2.5vw,24px)}
+.section-heading{align-items:flex-start;flex-wrap:wrap}
+.section-heading h2{line-height:1.25}
+.section-note{max-width:100%;text-align:right}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
+.radar{min-width:0;min-height:160px;height:100%;border-radius:16px;overflow-wrap:anywhere}
+.radar strong{font-size:clamp(13px,1.5vw,16px);line-height:1.35}
+.radar>span:not(.open):not(.count):not(.panel-refresh){font-size:12px;line-height:1.4;color:#b6c8d9}
+.radar .count{font-weight:700}
+.toolbar{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.toolbar>*{min-width:0;width:100%}
+.toolbar input,.toolbar select{min-height:46px}
+.stock{width:100%;min-width:0;grid-template-columns:58px minmax(0,1fr) 64px 58px;gap:8px;border-radius:12px;padding:12px 8px}
+.stock>span{min-width:0}
+.stock-meta{overflow-wrap:anywhere;line-height:1.55}
+.flow-score{min-width:0;width:58px}
+.panel-head{align-items:flex-start;flex-wrap:wrap}
+.detail{min-width:0;overflow:hidden}
+.detail-top{align-items:flex-start;flex-wrap:wrap}
+.detail-top>div{min-width:0}
+.chart-legend{row-gap:7px}
+#detailMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#detailMetrics .chip{min-width:0;overflow-wrap:anywhere}
+.float{max-width:620px;margin:auto}
+button{overflow-wrap:anywhere}
+@media(min-width:760px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .toolbar{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+ .toolbar input.wide{grid-column:span 2}
+}
+@media(max-width:560px){
+ header{padding:10px 12px;gap:8px}
+ .brand{font-size:16px}
+ header button{padding:9px 10px;font-size:12px}
+ main{padding:11px}
+ .hero,.panel,.toolbar,.detail{padding:13px;border-radius:16px}
+ .hero-layout{grid-template-columns:minmax(0,1fr) 76px;gap:9px}
+ .hero-photo{width:76px;height:112px}
+ .hero-layout h1{font-size:20px}
+ .hero-layout .status{font-size:11px;padding:8px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .radar{min-height:0;padding:13px}
+ .radar .open{margin-top:4px}
+ .toolbar{grid-template-columns:minmax(0,1fr)}
+ .toolbar input,.toolbar select,.toolbar .wide{grid-column:1}
+ .stock{grid-template-columns:48px minmax(0,1fr);gap:4px 8px;padding:11px 7px}
+ .stock>.ticker{grid-column:1;grid-row:1;font-size:15px}
+ .stock>span:nth-child(2){grid-column:2;grid-row:1 / span 2}
+ .stock>.score{grid-column:1;grid-row:2;font-size:10px;white-space:normal}
+ .stock>.flow-score{grid-column:1;grid-row:3;justify-self:start;display:flex;flex-direction:row;width:auto;min-width:0;padding:4px 6px;gap:5px}
+ .flow-score .flow-meter{height:26px;width:16px}
+ .flow-score .flow-axis{display:none}
+ .flow-score .flow-caption{font-size:8px}
+ .stock-meta{font-size:11px}
+ .section-heading{margin-top:15px}
+ .section-note{text-align:left}
+ #detailMetrics{grid-template-columns:1fr}
+ .chart{height:300px}
+ .float{left:8px;right:8px;gap:5px;padding:6px}
+ .float button{font-size:11px;padding:10px 5px}
+}
 </style></head>
 <body>
 <header><div class="brand">AJIRAMA SCREENER<small>BEI · DATA HARGA · VOLUME · FLOW PROXY</small></div><div class="actions"><button id="refresh">↻ Perbarui</button></div></header>
