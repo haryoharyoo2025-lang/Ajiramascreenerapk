@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'\n      - 'technical-pro.js'
+      - 'index.html'
+      - 'technical-pro.js'
       - 'assets/**'
       - 'data/**'
       - 'manifest.json'
