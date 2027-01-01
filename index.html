@@ -430,10 +430,10 @@ function openDetail(r){
  metrics.forEach(([label,value,suffix=""])=>{const chip=document.createElement("span");chip.className="chip";chip.textContent=label+": "+(typeof value==="string"&&value?value:shown(value,suffix));$("detailMetrics").appendChild(chip);});
  $("indicatorText").innerHTML=["Sinyal model: "+(r.signal||"Belum tersedia"),"Aliran dana: "+(r.flow||"Belum tersedia"),"Breakout volume: "+(r.breakout?"Lolos":"Tidak lolos / belum terkonfirmasi"),"Tren bullish: "+(r.bull?"Lolos":"Tidak lolos / belum terkonfirmasi"),"RSI oversold: "+(r.oversold?"Lolos":"Tidak lolos"),"Indikasi volume besar: "+(r.big?"Terdeteksi":"Tidak terdeteksi"),"Data broker summary tidak tersedia pada feed ini; akumulasi/distribusi hanyalah proksi harga-volume."].map(x=>'<div class="stock">'+x+'</div>').join("");
  $("detailSource").textContent="Sumber: "+(r.source||"Cache lokal")+" · tanggal candle terakhir: "+marketDate(r.bars)+" · "+dataStamp(r)+". Feed harga publik tidak resmi; bukan kuotasi BEI real-time. Data fundamental yang tidak disediakan ditandai Belum tersedia.";
- activeChartRange=180;document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x.dataset.range==="180"));drawChart(r.bars||[]);
+ activeChartRange=180;document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x.dataset.range==="180"));setView("detail");
  if(window.ajiramaProChart)window.ajiramaProChart.destroy();
  window.ajiramaProChart=window.AjiramaTechnicalPro?.mount({container:"#proTechnicalChart",bars:r.bars||[],stock:{ticker:r.ticker,support:r.support,resistance:r.resistance,sl:r.sl,tp1:r.tp1,tp2:r.tp2}});
- $("chartHover").textContent="Chart profesional aktif · OHLCV mengikuti sumber data emiten Ajirama";setView("detail");
+ $("chartHover").textContent="Chart profesional aktif · OHLCV mengikuti sumber data emiten Ajirama";
 }
 let activeChartBars=[],activeChartRange=180;
 function drawChart(b){
