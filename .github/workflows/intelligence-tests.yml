@@ -1,0 +1,22 @@
+name: AJIRAMA Intelligence Tests
+on:
+  push:
+    branches: [ajirama-screener-pro]
+    paths:
+      - "ajirama-intelligence.js"
+      - "tests/**"
+      - ".github/workflows/intelligence-tests.yml"
+  pull_request:
+    paths:
+      - "ajirama-intelligence.js"
+      - "tests/**"
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test deterministic OHLCV engine
+        run: node tests/intelligence.test.cjs
