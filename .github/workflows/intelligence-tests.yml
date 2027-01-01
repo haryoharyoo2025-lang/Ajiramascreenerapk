@@ -4,12 +4,16 @@ on:
     branches: [ajirama-screener-pro]
     paths:
       - "ajirama-intelligence.js"
-      - "tests/**"\n      - "index.html"\n      - "technical-pro.js"
+      - "tests/**"
+      - "index.html"
+      - "technical-pro.js"
       - ".github/workflows/intelligence-tests.yml"
   pull_request:
     paths:
       - "ajirama-intelligence.js"
       - "tests/**"
+      - "index.html"
+      - "technical-pro.js"
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
@@ -18,5 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check ajirama-intelligence.js
+          node --check technical-pro.js
       - name: Test deterministic OHLCV engine
         run: node tests/intelligence.test.cjs
