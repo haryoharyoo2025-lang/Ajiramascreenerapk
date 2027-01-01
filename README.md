@@ -74,3 +74,14 @@ Jika sumber berprioritas gagal atau tidak memberikan setidaknya 30 candle OHLCV 
 The issuer detail screen now includes the ANALISA-derived AJIRAMA PRO chart engine in `technical-pro.js`. It consumes the same validated OHLCV bars already loaded by Ajirama (live fetch or clearly labelled local cache), so it does not generate synthetic prices or replace the screener's data pipeline.
 
 Features include candlesticks, volume, daily/weekly/monthly aggregation, SMA 20/50/200, EMA 20, Bollinger Bands, VWAP, RSI, MACD, Stochastic, Aroon, and available support/resistance/stop-loss/take-profit levels. Intraday intervals require an intraday-capable data provider; the current chart uses the intervals available in the existing Ajirama OHLCV feed.
+
+## AJIRAMA SCREENER PRO — new market-structure engine
+The integration branch includes a deterministic OHLCV intelligence module in `ajirama-intelligence.js`. It validates candle geometry, calculates SMA/RSI/ATR, identifies confirmed swing-based BOS/CHoCH and EQH/EQL candidates, flags simple triangle/range-contraction candidates, and displays a rule-based score with ATR reference levels in the issuer detail view.
+
+Run its unit tests with:
+
+```bash
+npm run test:intelligence
+```
+
+These are technical-analysis candidates, not guaranteed patterns or predictions. Volume confirmation is disabled if the candle series lacks complete volume. Price-volume radar is not broker-summary data. This branch still requires a licensed/authorized market-data provider for production real-time use, broader pattern fixtures, Android/device QA, and the remaining fundamental, backtesting, alert and scheduled-refresh modules.
