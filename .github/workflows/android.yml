@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
+      - 'index.html'\n      - 'technical-pro.js'
       - 'assets/**'
       - 'data/**'
       - 'manifest.json'
@@ -46,7 +46,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js www/
+          cp index.html technical-pro.js manifest.json sw.js www/
           cp -R assets data www/
 
       - name: Generate Android project
