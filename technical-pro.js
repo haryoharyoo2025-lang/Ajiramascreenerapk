@@ -52,7 +52,7 @@ sync();q("[data-count]").textContent=bars.length+" candle · "+tf;q("[data-statu
 q("[data-levels]").innerHTML=[["Harga terakhir",last.close],["SMA20",a.m20.at(-1)],["SMA50",a.m50.at(-1)],["RSI14",a.rv.at(-1)],["MACD hist",a.hist.at(-1)]].map(([k,v])=>'<span class="ap-pill">'+k+' <b>'+(v==null?"—":fmt(v))+'</b></span>').join("");
 }
 shell.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tf){tf=b.dataset.tf;shell.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));render();}if(b.dataset.ind){const k=b.dataset.ind;over[k]=!over[k];b.classList.toggle("active",over[k]);render();}if(b.dataset.panel){const k=b.dataset.panel;panels[k]=!panels[k];b.classList.toggle("active",panels[k]);render();}if(b.hasAttribute("data-reset"))charts.forEach(c=>c.timeScale().fitContent());});
-let ro;if(window.ResizeObserver){ro=new ResizeObserver(()=>{charts.forEach(c=>{const el=c.chartElement?.();if(el)c.applyOptions({width:el.clientWidth});});});ro.observe(root);}
+let ro;if(window.ResizeObserver){ro=new ResizeObserver(()=>{charts.forEach(c=>c.applyOptions({width:root.clientWidth}));});ro.observe(root);}
 render();
 return {update(next){opts={...opts,...next};render();},destroy(){disposed=true;ro?.disconnect();closeCharts();root.innerHTML="";}};
 }
