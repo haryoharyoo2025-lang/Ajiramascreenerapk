@@ -5,7 +5,8 @@
   "description": "Ajirama Screener Saham BEI - Android wrapper",
   "scripts": {
     "android:sync": "cap sync android",
-    "android:debug": "cd android && ./gradlew assembleDebug"
+    "android:debug": "cd android && ./gradlew assembleDebug",
+    "test:intelligence": "node tests/intelligence.test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
