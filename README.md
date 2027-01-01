@@ -68,3 +68,9 @@ Jika sumber berprioritas gagal atau tidak memberikan setidaknya 30 candle OHLCV 
 - Daftar akan digabungkan dengan master bawaan dan disimpan di penyimpanan browser pada HP yang sama. Untuk perangkat/browser lain, impor perlu diulang.
 - Impor hanya memperbarui direktori kode/nama. Ini tidak mengunduh data harga, volume, laporan keuangan, atau broker summary untuk semua emiten.
 - Jangan menganggap jumlah kode impor sebagai bukti seluruhnya aktif. Periksa status pencatatan di sumber resmi BEI.
+
+## Professional technical chart integration
+
+The issuer detail screen now includes the ANALISA-derived AJIRAMA PRO chart engine in `technical-pro.js`. It consumes the same validated OHLCV bars already loaded by Ajirama (live fetch or clearly labelled local cache), so it does not generate synthetic prices or replace the screener's data pipeline.
+
+Features include candlesticks, volume, daily/weekly/monthly aggregation, SMA 20/50/200, EMA 20, Bollinger Bands, VWAP, RSI, MACD, Stochastic, Aroon, and available support/resistance/stop-loss/take-profit levels. Intraday intervals require an intraday-capable data provider; the current chart uses the intervals available in the existing Ajirama OHLCV feed.
