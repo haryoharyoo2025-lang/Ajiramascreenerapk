@@ -446,7 +446,7 @@ function openDetail(r){
  $("detailSource").textContent="Sumber: "+(r.source||"Cache lokal")+" · tanggal candle terakhir: "+marketDate(r.bars)+" · "+dataStamp(r)+". Feed harga publik tidak resmi; bukan kuotasi BEI real-time. Data fundamental yang tidak disediakan ditandai Belum tersedia.";
  activeChartRange=180;document.querySelectorAll("#chartRanges button").forEach(x=>x.classList.toggle("active",x.dataset.range==="180"));setView("detail");
  if(window.ajiramaProChart)window.ajiramaProChart.destroy();
- window.ajiramaProChart=window.AjiramaTechnicalPro?.mount({container:"#proTechnicalChart",bars:r.bars||[],stock:{ticker:r.ticker,support:r.support,resistance:r.resistance,sl:r.sl,tp1:r.tp1,tp2:r.tp2}});
+ window.ajiramaProChart=window.AjiramaTechnicalPro?.mount({container:"#proTechnicalChart",bars:r.bars||[],stock:{ticker:r.ticker,support:r.support,resistance:r.resistance,sl:r.sl,tp1:r.tp1,tp2:r.tp2,swingHigh:intelligence?.structure?.lastSwingHigh,swingLow:intelligence?.structure?.lastSwingLow,eqh:intelligence?.eqh?.level,eql:intelligence?.eql?.level,bosLevel:intelligence?.structure?.bosUp?intelligence?.structure?.lastSwingHigh:intelligence?.structure?.bosDown?intelligence?.structure?.lastSwingLow:null,chochLevel:intelligence?.structure?.chochUp?intelligence?.structure?.lastSwingHigh:intelligence?.structure?.chochDown?intelligence?.structure?.lastSwingLow:null}});
  $("chartHover").textContent="Chart profesional aktif · OHLCV mengikuti sumber data emiten Ajirama";
 }
 let activeChartBars=[],activeChartRange=180;
