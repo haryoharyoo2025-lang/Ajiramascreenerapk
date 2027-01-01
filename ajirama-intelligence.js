@@ -30,7 +30,7 @@
   }
   function sma(a,n){return a.map((_,i)=>i+1<n?null:mean(a.slice(i+1-n,i+1)));}
   function ema(a,n){if(!a.length)return [];const k=2/(n+1),out=[a[0]];for(let i=1;i<a.length;i++)out.push(a[i]*k+out[i-1]*(1-k));return out;}
-  function rsi(a,n=14){const out=Array(a.length).fill(null);if(a.length<=n)return out;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];g+=Math.max(0,d);l+=Math.max(0,-d);}g/=n;l/=n;out[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(0,d))/n;l=(l*(n-1)+Math.max(0,-d))/n;out[i]=l===0?100:100-100/(1+g/l);}return out;}
+  function rsi(a,n=14){const out=Array(a.length).fill(null);if(a.length<=n)return out;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];g+=Math.max(0,d);l+=Math.max(0,-d);}g/=n;l/=n;out[n]=l===0?(g===0?50:100):100-100/(1+g/l);for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(0,d))/n;l=(l*(n-1)+Math.max(0,-d))/n;out[i]=l===0?(g===0?50:100):100-100/(1+g/l);}return out;}
   function atr(bars,n=14){const tr=bars.map((b,i)=>{if(!i)return b.high-b.low;const p=bars[i-1].close;return Math.max(b.high-b.low,Math.abs(b.high-p),Math.abs(b.low-p));});return sma(tr,n);}
   function pivots(bars,left=2,right=2){
     const highs=[],lows=[];
