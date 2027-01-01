@@ -4,7 +4,7 @@ on:
     branches: [ajirama-screener-pro]
     paths:
       - "ajirama-intelligence.js"
-      - "tests/**"
+      - "tests/**"\n      - "index.html"\n      - "technical-pro.js"
       - ".github/workflows/intelligence-tests.yml"
   pull_request:
     paths:
