@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --aji-bg: #090b0f;
+  --aji-bg-elevated: #0e1219;
+  --aji-panel: #121821;
+  --aji-panel-raised: #171f2a;
+  --aji-line: #28313d;
+  --aji-line-soft: #202833;
+  --aji-text: #edf0f4;
+  --aji-muted: #929eac;
+  --aji-gold: #d9bd7a;
+  --aji-gold-soft: #f0dca9;
+  --aji-emerald: #39c99a;
+  --aji-bear: #e16d78;
+  --aji-blue: #80a9d8;
+  --aji-radius-sm: 8px;
+  --aji-radius-md: 12px;
+  --aji-radius-lg: 16px;
+  --aji-shadow-panel: 0 12px 32px rgba(0, 0, 0, .22);
+  --aji-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+html { color-scheme: dark; }
+body.ajirama-pro {
+  margin: 0;
+  background: var(--aji-bg);
+  color: var(--aji-text);
+  font-family: var(--aji-font);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.aji-pro-header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 14px;
+  min-height: 62px; padding: 8px 18px;
+  background: rgba(9, 11, 15, .94);
+  border-bottom: 1px solid var(--aji-line);
+  backdrop-filter: blur(18px);
+}
+.aji-pro-brand {
+  color: var(--aji-gold-soft);
+  font-size: 15px; font-weight: 800; letter-spacing: .13em;
+  white-space: nowrap;
+}
+.aji-pro-brand span { color: var(--aji-text); font-weight: 500; }
+.aji-pro-panel {
+  background: linear-gradient(145deg, var(--aji-panel), var(--aji-bg-elevated));
+  border: 1px solid var(--aji-line-soft);
+  border-radius: var(--aji-radius-md);
+  box-shadow: var(--aji-shadow-panel);
+}
+.aji-pro-eyebrow {
+  color: var(--aji-gold); font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.aji-pro-muted { color: var(--aji-muted); }
+.aji-pro-positive { color: var(--aji-emerald); }
+.aji-pro-negative { color: var(--aji-bear); }
+.aji-pro-button-primary {
+  color: #17140d; background: linear-gradient(135deg, var(--aji-gold-soft), var(--aji-gold));
+  border: 1px solid #e5cc91; border-radius: var(--aji-radius-sm);
+  font-weight: 750;
+}
+.aji-pro-button-secondary {
+  color: var(--aji-text); background: var(--aji-panel-raised);
+  border: 1px solid var(--aji-line); border-radius: var(--aji-radius-sm);
+}
+@media (max-width: 640px) {
+  .aji-pro-header { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .aji-pro-brand { font-size: 13px; }
+}
