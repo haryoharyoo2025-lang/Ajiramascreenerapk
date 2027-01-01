@@ -77,3 +77,19 @@ A new unified BEI research application, built by consolidating the existing Ajir
 - Technical and screener views use the same normalized OHLCV series.
 - Mobile layout is legible without oversized chart labels.
 - Original repositories remain intact; integration work is reviewable in this branch.
+
+
+## Implementation status — 2027-01-01
+
+### Implemented on this branch
+- Added `ajirama-intelligence.js`, a deterministic OHLCV analysis module with candle validation, duplicate-timestamp normalization, SMA/RSI/ATR calculations, confirmed swing pivots, BOS/CHoCH, EQH/EQL candidates, simple triangle/range-contraction candidates, volume-ratio confirmation, and ATR-based reference levels.
+- Connected the engine to the issuer detail view and added a compact Market Structure panel.
+- Added Node.js unit tests and a GitHub Actions test workflow.
+- Added the engine to the service-worker app-shell cache and incremented the cache version.
+
+### Important limits
+- Pattern labels are candidate detections, not guaranteed formations; they require visual review and more fixtures before production use.
+- The engine does not identify brokers, bandar, institutions, or order flow. Existing radar remains a price-volume proxy.
+- ATR stop/target levels are mechanical reference levels, not personalized trade instructions.
+- This change does not yet add licensed live IDX data, scheduled server-side refresh, fundamentals provider, backtesting, push alerts, or a full multi-timeframe confluence engine.
+- The new test workflow must pass in GitHub Actions before this increment is treated as verified. Android build/device testing remains outstanding.
