@@ -92,4 +92,4 @@ A new unified BEI research application, built by consolidating the existing Ajir
 - The engine does not identify brokers, bandar, institutions, or order flow. Existing radar remains a price-volume proxy.
 - ATR stop/target levels are mechanical reference levels, not personalized trade instructions.
 - This change does not yet add licensed live IDX data, scheduled server-side refresh, fundamentals provider, backtesting, push alerts, or a full multi-timeframe confluence engine.
-- The new test workflow must pass in GitHub Actions before this increment is treated as verified. Android build/device testing remains outstanding.
+- GitHub Actions run #3 passed: JavaScript syntax checks and OHLCV engine unit tests both succeeded. Android build/device testing remains outstanding.
